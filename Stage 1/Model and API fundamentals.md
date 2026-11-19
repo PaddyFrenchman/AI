@@ -1,8 +1,10 @@
 # Model and API fundamentals
 
+[Course index](../README.md) | [Roadmap](../AI-Roadmap.md) | [Next: Stage 2](../Stage%202/Context%20engineering%20and%20memory.md)
+
 Stage 1 / week 1. A practical course for an experienced software engineer.
 
-Prepared 19 November 2026. Companion to [M01 in the AI roadmap](AI-Roadmap.md#m01---prompt-engineering-model-apis-and-structured-outputs). The lessons use Python to expose the HTTP and validation boundaries clearly; the same design transfers to Go or C#.
+Prepared 19 November 2026. Companion to [M01 in the AI roadmap](../AI-Roadmap.md#m01---prompt-engineering-model-apis-and-structured-outputs). The lessons use Python to expose the HTTP and validation boundaries clearly; the same design transfers to Go or C#.
 
 ## What you will build
 
@@ -166,8 +168,8 @@ If no accessible model supports the control, explain its purpose and mark the li
 Run these commands from a local checkout of your `AI` repository on Linux Mint or WSL:
 
 ```bash
-mkdir -p labs/stage1
-cd labs/stage1
+mkdir -p 'Stage 1/lab'
+cd 'Stage 1/lab'
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install 'httpx>=0.28,<0.29' 'pydantic>=2.13,<3'

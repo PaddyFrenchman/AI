@@ -2,7 +2,9 @@
 
 Prepared and expanded 19 November 2026 for an experienced backend engineer. This replaces `AI-Agent-Roadmap.md`: the scope now includes the AI engineering topics in the supplied Global Dev Experts **AI Engineer Course Syllabus**, while retaining the original agent exercises and Futura/e-UBL21 capstone.
 
-**Planning estimate:** 180-220 hours, roughly 24-32 weeks at 6-8 hours per week. The previous 10-12-week estimate covered a narrower introduction to agents. Advance by demonstrating the completion criteria, rather than by calendar dates. This is a self-study plan, not a claim of equivalence to the provider's instruction, assessment, certificate, or career services.
+**Planning estimate:** approximately 220-310 hours for the detailed stage courses and both capstones. At 6-8 hours per week, plan roughly 7-12 months and adjust using the completion criteria. The previous 10-12-week estimate covered a narrower introduction to agents. Advance by demonstrating the completion criteria, rather than by calendar dates. This is a self-study plan, not a claim of equivalence to the provider's instruction, assessment, certificate, or career services.
+
+The detailed courses are organized as `Stage 1` through `Stage 18`, matching modules M01-M18. Start with the [course index](README.md). The two [capstone guides](README.md#capstones) integrate the modules.
 
 ## How to use this roadmap
 
@@ -62,7 +64,7 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M01 - Prompt engineering, model APIs, and structured outputs
 
-**Stage 1 course:** [Model and API fundamentals](Model%20and%20API%20fundamentals.md) - lessons, runnable examples, failure labs and assessment.
+**Stage 1 course:** [Model and API fundamentals](Stage%201/Model%20and%20API%20fundamentals.md) - lessons, runnable examples, failure labs and assessment.
 
 **Learn**
 
@@ -78,6 +80,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M02 - Context engineering and memory
 
+**Stage 2 course:** [Context engineering and memory](Stage%202/Context%20engineering%20and%20memory.md).
+
 **Learn**
 
 - Treat context as a finite budget shared by instructions, user input, history, retrieved passages, tool results and output allowance.
@@ -91,6 +95,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 **Completion criteria:** fit the budget without silently dropping required constraints; reproduce the exact context assembled for a run; demonstrate that durable permissions and action state survive removal from model context.
 
 ## M03 - AI architecture, specification and design before implementation
+
+**Stage 3 course:** [AI architecture, specification and design](Stage%203/AI%20architecture%2C%20specification%20and%20design.md).
 
 **Learn**
 
@@ -106,6 +112,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M04 - Coding agents and verification-driven engineering
 
+**Stage 4 course:** [Coding agents and verification-driven engineering](Stage%204/Coding%20agents%20and%20verification-driven%20engineering.md).
+
 **Learn**
 
 - Use coding agents to investigate a codebase before modifying it: ask for entry points, dependencies, invariants, evidence paths and unresolved questions.
@@ -120,6 +128,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M05 - Enterprise data and business context integration
 
+**Stage 5 course:** [Enterprise data and business context](Stage%205/Enterprise%20data%20and%20business%20context.md).
+
 **Learn**
 
 - Enrich requests from databases, APIs, authenticated user context and current system state. Combine structured records with retrieved documents without blurring their provenance.
@@ -131,6 +141,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 **Completion criteria:** each decision fact has a traceable source and timestamp; invalid records are rejected or marked uncertain; unauthorized records never enter the model context; an unavailable API does not become a fabricated business fact.
 
 ## M06 - RAG ingestion, embeddings and exact vector search
+
+**Stage 6 course:** [RAG ingestion, embeddings and exact search](Stage%206/RAG%20ingestion%2C%20embeddings%20and%20exact%20search.md).
 
 **Learn**
 
@@ -146,6 +158,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M07 - Managed vector search and index operations
 
+**Stage 7 course:** [Managed vector search and index operations](Stage%207/Managed%20vector%20search%20and%20index%20operations.md).
+
 **Learn**
 
 - Move from a local exact index to a managed public-cloud vector search service. Study HNSW approximate nearest-neighbour search and its recall, latency, memory and indexing trade-offs.
@@ -157,6 +171,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 **Completion criteria:** produce repeatable ingestion and rebuild procedures; explain measured recall loss; demonstrate filter correctness and a recoverable failed batch; document cloud resource teardown. A local HNSW experiment is useful preparation but does not complete the managed-cloud objective.
 
 ## M08 - Advanced retrieval, reranking and diagnostics
+
+**Stage 8 course:** [Advanced retrieval, reranking and diagnostics](Stage%208/Advanced%20retrieval%2C%20reranking%20and%20diagnostics.md).
 
 **Learn**
 
@@ -171,6 +187,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M09 - Tool use, function calling and agent loops
 
+**Stage 9 course:** [Tool use and bounded agent loops](Stage%209/Tool%20use%20and%20bounded%20agent%20loops.md).
+
 **Learn**
 
 - Tool schemas/descriptions, selection, dispatch, typed arguments, validation and tool-call/result identifiers. Follow the complete model proposal, application validation, execution, observation and next-model-call round trip.
@@ -183,6 +201,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 **Completion criteria:** trace two tool calls end to end; invalid names and arguments fail safely; repeated calls terminate within budget; final reporting separates completed, blocked, rejected, recommended and failed actions, with "unknown outcome" where execution cannot be confirmed.
 
 ## M10 - Stateful workflows and LangGraph
+
+**Stage 10 course:** [Stateful workflows and LangGraph](Stage%2010/Stateful%20workflows%20and%20LangGraph.md).
 
 **Learn**
 
@@ -198,6 +218,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M11 - Model Context Protocol in practice
 
+**Stage 11 course:** [Model Context Protocol in practice](Stage%2011/Model%20Context%20Protocol%20in%20practice.md).
+
 **Learn**
 
 - MCP client/server architecture, capability discovery and tool invocation. Understand tools and, where useful, resources and prompts as distinct capabilities.
@@ -211,6 +233,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M12 - Frameworks and multi-agent patterns
 
+**Stage 12 course:** [Frameworks and multi-agent patterns](Stage%2012/Frameworks%20and%20multi-agent%20patterns.md).
+
 **Learn**
 
 - Rebuild an earlier project with the OpenAI Agents SDK and compare sessions, handoffs, guardrails, hosted tools and tracing with the hand-built loop and LangGraph workflow.
@@ -223,6 +247,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 **Completion criteria:** compare quality, code complexity, testability, latency and spend; demonstrate a failed specialist and conflicting results; explain what the framework owns and what remains application responsibility. Write a one-page deployment decision even if the single-agent solution wins.
 
 ## M13 - Evaluation, observability and regression engineering
+
+**Stage 13 course:** [Evaluation, observability and regression engineering](Stage%2013/Evaluation%2C%20observability%20and%20regression%20engineering.md).
 
 **Learn**
 
@@ -238,6 +264,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M14 - Security, guardrails and permissions
 
+**Stage 14 course:** [Security, guardrails and permissions](Stage%2014/Security%2C%20guardrails%20and%20permissions.md).
+
 **Learn**
 
 - Treat the model as an untrusted reasoning component. Direct/indirect prompt injection, data leakage, tool abuse and confused-deputy attacks require controls beyond instructions.
@@ -251,6 +279,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M15 - LLM gateway and AI governance
 
+**Stage 15 course:** [LLM gateway and AI governance](Stage%2015/LLM%20gateway%20and%20AI%20governance.md).
+
 **Learn**
 
 - Centralized model authentication and key management, approved providers/models, consistent access policies, quotas and model-usage budgets.
@@ -263,6 +293,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M16 - Multimodal AI applications
 
+**Stage 16 course:** [Multimodal AI applications](Stage%2016/Multimodal%20AI%20applications.md).
+
 **Learn**
 
 - Text interaction, visual inputs and audio inputs in one application. Separate image/document interpretation, transcription and downstream reasoning so failures are attributable.
@@ -274,6 +306,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 **Completion criteria:** all three input modes produce traceable evidence and share the same permissions; ambiguous details trigger clarification rather than a guessed action; report errors, latency and cost separately for perception and reasoning.
 
 ## M17 - Serving, containers and public-cloud deployment
+
+**Stage 17 course:** [Serving, containers and cloud deployment](Stage%2017/Serving%2C%20containers%20and%20cloud%20deployment.md).
 
 **Learn**
 
@@ -288,6 +322,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 **Completion criteria:** authenticated end-to-end requests succeed in the deployed environment; overload is bounded; restarts do not duplicate actions; approval identity and permissions are checked; no secrets are in the image or repository. Deliver a runbook, deployment configuration, measured latency/cost report and rollback/teardown procedure.
 
 ## M18 - Technical interview preparation and portfolio
+
+**Stage 18 course:** [Technical interviews and portfolio](Stage%2018/Technical%20interviews%20and%20portfolio.md).
 
 **Learn and practise**
 
