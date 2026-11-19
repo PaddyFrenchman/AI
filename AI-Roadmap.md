@@ -62,6 +62,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## M01 - Prompt engineering, model APIs, and structured outputs
 
+**Stage 1 course:** [Model and API fundamentals](Model%20and%20API%20fundamentals.md) - lessons, runnable examples, failure labs and assessment.
+
 **Learn**
 
 - System and role prompting, instruction hierarchy, delimiters, structured prompt patterns, and few-shot examples. Separate application instructions from quoted user or retrieved content.
