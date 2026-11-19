@@ -109,8 +109,17 @@ Give an unfamiliar reviewer the quickstart and one question. Can they reproduce 
 
 Continue with the capstone guides linked from the repository's course index. They combine the stages into deployed, evaluated applications.
 
-## Working directory and verification boundary
 
-Create `Stage 18/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage18/portfolio.go](../examples/stage18/portfolio.go); its [table/behavior tests](../examples/stage18/portfolio_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage18
+go test -race ./stage18
+```
+
+Keep your own extension under `examples/stage18` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

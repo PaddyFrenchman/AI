@@ -30,51 +30,60 @@ Choose a model-specific context capacity and output allowance, then reserve spac
 
 For practice, use an artificial 2,000-unit budget: 300 instructions, 500 output, 200 required current facts and 1,000 optional context. Those are learning constraints, not claims about any model. Always record which counter you used.
 
-Save the following dependency-free exercise as `context_budget.py`. It uses whitespace counts solely to test selection mechanics. Replacing the counter with a model-compatible tokenizer is a required integration exercise.
+Save the following dependency-free exercise as `context_budget.go`. It uses whitespace counts solely to test selection mechanics. Replacing the counter with a model-compatible tokenizer is a required integration exercise.
 
-```python
-from dataclasses import dataclass
+```go
+package stage02
 
-@dataclass(frozen=True)
-class Item:
-    id: str
-    text: str
-    priority: int
-    required: bool = False
+import (
+	"errors"
+	"sort"
+)
 
-def assemble(items, budget, count):
-    if budget < 0 or len({x.id for x in items}) != len(items):
-        raise ValueError("Invalid budget or duplicate item IDs")
-    required = [x for x in items if x.required]
-    used = sum(count(x.text) for x in required)
-    if used > budget:
-        raise ValueError("Required information does not fit")
-    selected = list(required)
-    optional = sorted((x for x in items if not x.required),
-                      key=lambda x: (-x.priority, x.id))
-    for item in optional:
-        size = count(item.text)
-        if used + size <= budget:
-            selected.append(item)
-            used += size
-    # Stable ordering makes the assembled context reproducible.
-    return selected, used
+type Item struct {
+	ID, Text string
+	Priority int
+	Required bool
+}
 
-if __name__ == "__main__":
-    count = lambda text: len(text.split())
-    items = [Item("policy", "Use evidence only", 9, True),
-             Item("new", "current source revision", 8),
-             Item("old", "older irrelevant conversation details", 1)]
-    selected, used = assemble(items, 6, count)
-    assert [x.id for x in selected] == ["policy", "new"]
-    assert used == 6
-    try:
-        assemble(items, 2, count)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("Oversized required information accepted")
-    print("Selection and required-item checks passed")
+func Assemble(items []Item, budget int, count func(string) int) ([]Item, int, error) {
+	if budget < 0 || count == nil {
+		return nil, 0, errors.New("invalid budget or counter")
+	}
+	selected := []Item{}
+	optional := []Item{}
+	seen := map[string]bool{}
+	used := 0
+	for _, item := range items {
+		if item.ID == "" || seen[item.ID] || count(item.Text) < 0 {
+			return nil, 0, errors.New("invalid item")
+		}
+		seen[item.ID] = true
+		if item.Required {
+			selected = append(selected, item)
+			used += count(item.Text)
+		} else {
+			optional = append(optional, item)
+		}
+	}
+	if used > budget {
+		return nil, 0, errors.New("required context exceeds budget")
+	}
+	sort.Slice(optional, func(i, j int) bool {
+		if optional[i].Priority == optional[j].Priority {
+			return optional[i].ID < optional[j].ID
+		}
+		return optional[i].Priority > optional[j].Priority
+	})
+	for _, item := range optional {
+		size := count(item.Text)
+		if size <= budget-used {
+			selected = append(selected, item)
+			used += size
+		}
+	}
+	return selected, used, nil
+}
 ```
 
 This greedy selector is not an optimal packing algorithm. Its purpose is predictable policy: required facts cannot disappear silently. A later selector can consider relevance, recency and diversity, but should retain that invariant.
@@ -148,8 +157,17 @@ Explain why compaction can change meaning, why a cache cannot replace a database
 
 The next stage uses these boundaries to design a complete business workflow.
 
-## Working directory and verification boundary
 
-Create `Stage 2/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage02/context.go](../examples/stage02/context.go); its [table/behavior tests](../examples/stage02/context_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage02
+go test -race ./stage02
+```
+
+Keep your own extension under `examples/stage02` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

@@ -6,7 +6,7 @@
 
 Stage 5 implements roadmap M05. Complete Stages 1-4. Allow 8-10 hours. You will combine employee records, application inventory, policy evidence and runtime API data into a traceable access recommendation. The model explains; application code retrieves and authorizes.
 
-The lab uses SQLite initially to make the permission and provenance mechanics reproducible offline. Port the same repository interface to PostgreSQL as an integration exercise. The simplified SQLite example is not a substitute for PostgreSQL's concurrency and production access controls.
+The initial lab uses a typed in-memory Go fixture for reproducible scope checks. The same package includes a `database/sql` PostgreSQL query using `$1`/`$2` parameters and `QueryRowContext`. Configure a PostgreSQL driver such as pgx in your own integration module; the fixture tests do not claim to exercise a real database.
 
 ## Lesson 1 - Structured records and documents answer different questions
 
@@ -27,49 +27,53 @@ Define provenance per fact: source system, record ID, revision or observation ti
 
 Obtain tenant and actor from the authenticated request context. Do not accept a model's preferred tenant ID as permission to query that tenant. Validate identifiers and use parameterized SQL. Restrict columns, row counts and query shapes through application-selected functions.
 
-Save as `business_context.py`:
+Inspect the committed Go repository boundary:
 
-```python
-import sqlite3
+```go
+package stage05
 
-def fixture():
-    db = sqlite3.connect(":memory:")
-    db.row_factory = sqlite3.Row
-    db.execute("CREATE TABLE employee (tenant TEXT, id TEXT, team TEXT, active INTEGER)")
-    db.executemany("INSERT INTO employee VALUES (?, ?, ?, ?)", [
-        ("alpha", "e1", "engineering", 1),
-        ("beta", "e1", "finance", 1),
-        ("alpha", "e2", "engineering", 0),
-    ])
-    return db
+import (
+	"context"
+	"database/sql"
+	"errors"
+)
 
-def employee_context(db, authenticated_tenant, employee_id):
-    if not authenticated_tenant or not employee_id:
-        raise PermissionError("Missing authenticated scope or employee ID")
-    row = db.execute(
-        "SELECT id, team, active FROM employee WHERE tenant=? AND id=?",
-        (authenticated_tenant, employee_id),
-    ).fetchone()
-    if row is None:
-        raise LookupError("No accessible employee")
-    return {"source_id": f"employee:{authenticated_tenant}:{row['id']}",
-            "facts": {"id": row["id"], "team": row["team"],
-                      "active": bool(row["active"])}}
+type Employee struct {
+	ID, Team string
+	Active   bool
+}
+type Row struct {
+	Tenant   string
+	Employee Employee
+}
 
-if __name__ == "__main__":
-    db = fixture()
-    assert employee_context(db, "alpha", "e1")["facts"]["team"] == "engineering"
-    assert employee_context(db, "beta", "e1")["facts"]["team"] == "finance"
-    try:
-        employee_context(db, "alpha", "e1' OR 1=1 --")
-    except LookupError:
-        pass
-    else:
-        raise AssertionError("Identifier was interpreted as SQL")
-    print("Tenant scoping and parameterized-query checks passed")
+func Lookup(ctx context.Context, rows []Row, authenticatedTenant, id string) (Employee, error) {
+	if err := ctx.Err(); err != nil {
+		return Employee{}, err
+	}
+	if authenticatedTenant == "" || id == "" {
+		return Employee{}, errors.New("missing authenticated scope or ID")
+	}
+	for _, row := range rows {
+		if row.Tenant == authenticatedTenant && row.Employee.ID == id {
+			return row.Employee, nil
+		}
+	}
+	return Employee{}, sql.ErrNoRows
+}
+
+// Open db with a PostgreSQL driver in the real integration; never interpolate values.
+func Query(ctx context.Context, db *sql.DB, authenticatedTenant, id string) (Employee, error) {
+	var e Employee
+	if authenticatedTenant == "" || id == "" {
+		return e, errors.New("missing scope or ID")
+	}
+	err := db.QueryRowContext(ctx, `SELECT id, team, active FROM employee WHERE tenant=$1 AND id=$2`, authenticatedTenant, id).Scan(&e.ID, &e.Team, &e.Active)
+	return e, err
+}
 ```
 
-The function assumes its tenant argument came from authentication. A user-facing endpoint must enforce that assumption. Passing arbitrary user input as `authenticated_tenant` would defeat the design even though the SQL remains parameterized.
+Both `Lookup` and `Query` assume their tenant argument came from authentication. A user-facing endpoint must enforce that assumption. Passing arbitrary user input as `authenticated_tenant` would defeat the design even though the SQL remains parameterized.
 
 ## Lesson 3 - Validate integration contracts
 
@@ -131,8 +135,17 @@ Explain why SQL parameterization does not enforce tenant scope by itself; why "n
 
 Stage 6 adds document ingestion and semantic retrieval to this context assembler.
 
-## Working directory and verification boundary
 
-Create `Stage 5/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage05/business.go](../examples/stage05/business.go); its [table/behavior tests](../examples/stage05/business_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage05
+go test -race ./stage05
+```
+
+Keep your own extension under `examples/stage05` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

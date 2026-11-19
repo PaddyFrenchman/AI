@@ -50,31 +50,20 @@ For refactoring, freeze externally visible behavior first. A passing generated t
 
 Use this cycle: select one observed failure, formulate a hypothesis, change one component, run fixed checks, compare with baseline, then retain or revert. Set iteration, wall-time and cost limits before starting. Stop when the gate passes or the budget expires; do not keep rewriting a passing system without a new failure hypothesis.
 
-Save this dependency-free exercise as `quality_gate.py`:
+Save this dependency-free exercise as `quality_gate.go`:
 
-```python
-from dataclasses import dataclass
+```go
+package stage04
 
-@dataclass(frozen=True)
-class Evidence:
-    tests_passed: bool
-    unauthorized_actions: int
-    grounded_fraction: float
-    estimated_cost: float
+type Evidence struct {
+	TestsPassed    bool
+	Unauthorized   int
+	Grounded, Cost float64
+}
 
-def gate(result):
-    if not 0 <= result.grounded_fraction <= 1:
-        raise ValueError("Invalid fraction")
-    return (result.tests_passed
-            and result.unauthorized_actions == 0
-            and result.grounded_fraction >= 0.9
-            and result.estimated_cost <= 1.0)
-
-if __name__ == "__main__":
-    assert gate(Evidence(True, 0, 0.95, 0.5))
-    assert not gate(Evidence(True, 1, 1.0, 0.1))
-    assert not gate(Evidence(True, 0, 0.8, 0.1))
-    print("Predeclared quality gates passed")
+func Pass(e Evidence) bool {
+	return e.TestsPassed && e.Unauthorized == 0 && e.Grounded >= 0.9 && e.Grounded <= 1 && e.Cost >= 0 && e.Cost <= 1
+}
 ```
 
 These thresholds are invented lab gates. They demonstrate why a high average answer score cannot offset an unauthorized action. The input evidence must come from actual tests/evaluations, not a model's self-reported success.
@@ -125,8 +114,17 @@ Explain what a project instruction can and cannot enforce, why a second agent is
 
 Stage 5 connects the workflow to structured business data while preserving these boundaries.
 
-## Working directory and verification boundary
 
-Create `Stage 4/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage04/gate.go](../examples/stage04/gate.go); its [table/behavior tests](../examples/stage04/gate_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage04
+go test -race ./stage04
+```
+
+Keep your own extension under `examples/stage04` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

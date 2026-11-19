@@ -1,65 +1,75 @@
-# Course authoring validation
-+
-+Checked 19 November 2026 on Linux with Python 3.12.14. These checks establish selected example mechanics and document consistency. They do not establish that every guided project, provider integration or cloud exercise is complete.
-+
-+## Local execution results
-+
-+Eighteen validation commands passed. One command runs Stage 1's ten unittest methods; the others execute local examples or the separate-process MCP integration. An additional FAISS smoke check passed using supplied numeric vectors without downloading an embedding model.
-+
-+| Stage | Check performed | Result and scope |
-+|---:|---|---|
-+| 1 | Ten offline unittest methods | Passed; parsing, contracts, missing evidence, bounded retries/timeouts and explicit semantic-validation limitation |
-+| 2 | Context selection and required-item rejection | Passed with the documented toy counter; real token integration remains learner-run |
-+| 3 | Requirement ownership and verification fields | Passed; not an architecture conformance proof |
-+| 4 | Predeclared quality gate | Passed on synthetic evidence inputs |
-+| 5 | Scoped SQLite lookup and parameterized identifier | Passed; PostgreSQL port remains learner-run |
-+| 6 | Exact vector arithmetic and dimension check | Passed; separate installed-FAISS inner-product smoke check also passed |
-+| 7 | Qdrant in-memory collection, query and tenant filter | Passed; not a managed-cloud or HNSW benchmark |
-+| 8 | Reciprocal rank fusion and recall arithmetic | Passed; no measured retrieval-quality claim |
-+| 9 | Scripted tool proposal/observation linkage | Passed; real model tool-choice behavior remains learner-run |
-+| 10 | LangGraph interrupt and rejection | Passed with in-memory checkpointing; durable crash recovery remains learner-run |
-+| 11 | Separate-process stdio MCP discovery, tool success and tool error | Passed on the explicitly selected official SDK v1 FastMCP track |
-+| 12 | Cross-agent scope/status aggregation | Passed on synthetic results; multi-agent benchmark remains learner-run |
-+| 13 | Evaluation gate and real in-memory OpenTelemetry spans | Both passed; collector/export/production sampling remain learner-run |
-+| 14 | Tenant and operation authorization | Passed with a trusted-principal fixture; real identity integration remains learner-run |
-+| 15 | Reservation and settlement | Passed for a single-process ledger; distributed/concurrent integration remains learner-run |
-+| 16 | Common media normalization | Passed with synthetic extraction results; actual perception remains learner-run |
-+| 17 | FastAPI authentication, request contract and fake response | Passed through TestClient; real model, overload, durable jobs and deployment remain learner-run |
-+| 18 | Interview/portfolio curriculum | Reviewed for concrete scenarios, answer guidance and evidence criteria; no live interview performed |
-+
-+The tracing exercise initially inherited an environment sampling setting and did not record every span. It now selects always-on sampling explicitly for its deterministic local check; the corrected check passed. Production sampling is a separate design choice.
-+
-+## Syntax and document checks
-+
-+All 22 embedded Python blocks were parsed. Local examples were run in appropriate harnesses as described above; Stage 1's paid network entry point and Stage 6's real embedding-model example were not run. All 18 stage folders contain exactly one course Markdown file. Local navigation, roadmap/course links, code-fence balance and Markdown whitespace were checked before publication.
-+
-+Stage 1 was moved from the repository root and its roadmap link updated for the new location. The roadmap links all 18 courses. The course index links both capstone guides. The old root-level Stage 1 course path is removed in the same repository update.
-+
-+## Tested dependency versions
-+
-+| Package | Version used for local validation |
-+|---|---|
-+| `langgraph` | `1.2.23` |
-| `langgraph-checkpoint` | `4.3.2` |
-| `qdrant-client` | `1.20.0` |
-| `faiss-cpu` | `1.16.0` |
-| `mcp` | `1.30.0` |
-| `fastapi` | `0.165.0` |
-| `pydantic` | `2.14.4` |
-| `httpx` | `0.28.1` |
-| `opentelemetry-api` | `1.45.2` |
-| `opentelemetry-sdk` | `1.45.2` |
-+
-+These are recorded results, not a recommendation to combine every package in one production environment. Use isolated stage environments and lock the versions that actually run for you. Stage 1 also retains its earlier validation note for Pydantic 2.13.4; the combined local check used the Pydantic version listed here.
-+
-+## Integrations deliberately left for the learner
-+
-+- Paid model API calls, supported-model selection, actual token/caching measurements and model/provider comparisons.
-+- Downloading and running an embedding/reranking model and measuring semantic retrieval against labeled questions.
-+- Managed vector infrastructure, HNSW/exact benchmarks, cloud credentials and resource teardown.
-+- Durable workflow/action crash recovery, authenticated remote MCP, real multi-agent coordination and production trace export.
-+- Actual visual/audio perception, distributed gateway quotas, durable API jobs and public-cloud deployment.
-+- The guided projects, assessments, mock interview and both capstones.
-+
-+Use each stage's completion criteria to produce your own evidence. Passing a local arithmetic or contract example is preparation for the integrated exercise, not a claim of end-to-end readiness.
-+
+# Go course review and validation
+
+All 18 stages, both capstones, the roadmap and course index were reviewed and revised from repository commit `a6c0ff870cdc7964f4e555e1542969fe71d6b19a`. Every required executable example is now Go. The review also replaced setup, dependency, testing, workflow and serving instructions rather than changing only code syntax. See [GO-MIGRATION.md](GO-MIGRATION.md).
+
+## Environment and reproducibility
+
+Validation used **Go 1.27.4 on linux/amd64**. The standard-library examples module targets Go 1.24. The pinned MCP module declares Go 1.25; the pinned OpenAI and OpenTelemetry modules declare Go 1.26. Use the committed module files, not an unrecorded latest dependency installation, to reproduce the checked configuration.
+
+| Integration | Recorded direct dependency |
+|---|---|
+| MCP server/client | `github.com/modelcontextprotocol/go-sdk v1.8.0` |
+| Model SDK | `github.com/openai/openai-go/v3 v3.104.0` |
+| Tracing | `go.opentelemetry.io/otel/sdk v1.47.0` |
+
+Transitive versions and checksums are in each module's `go.mod` and `go.sum`. The model SDK integration uses a local replacement for the adjacent examples module so its request and validator are exactly the same implementation as Stage 1.
+
+## Checks performed
+
+The following commands passed for each applicable module:
+
+```bash
+go -C examples test ./...
+go -C examples test -race ./...
+go -C examples vet ./...
+go -C integrations/mcp test -race ./...
+go -C integrations/mcp vet ./...
+go -C integrations/openai test -race ./...
+go -C integrations/openai vet ./...
+go -C integrations/otel test -race ./...
+go -C integrations/otel vet ./...
+```
+
+Twenty packages contain behavior tests: seventeen stage packages plus three integration packages. Supporting commands and HTTP helpers compile with the modules. Formatting was checked with `gofmt`. The summary CLI and static HTTP service were built; validation disables VCS stamping because the authoring workspace is a source snapshot rather than a normal repository checkout.
+
+The compiled HTTP service was checked locally with a synthetic token and a fake summarizer: process health, unauthorized denial and an authenticated JSON response. It does not call a model. The summary command's live API path was built but was not run against a paid endpoint.
+
+## What each stage's local checks establish
+
+| Stage | Exercised behavior | Remaining integration boundary |
+|---:|---|---|
+| 1 | Exact JSON names, required/null/duplicate/trailing checks, source-ID rules, HTTP fixture, status/usage handling, retry caps and cancellation | Live model access, semantic support, sampling/token measurements |
+| 2 | Deterministic selection and required-context overflow | Model-compatible token counter and compaction quality |
+| 3 | Requirement ownership/check fields and unique IDs | Architecture correctness and implementation conformance |
+| 4 | Hard authorization/quality gate over supplied evidence | Actual coding-agent skill/hook/reviewer experiment |
+| 5 | Authenticated-scope fixture lookup and cancellation; PostgreSQL query compiles | Real SQL driver/database execution and API enrichment |
+| 6 | Exact normalized search, dimensions, zero vectors and out-of-order embedding API fixture | Real embeddings, chunking comparison and semantic retrieval |
+| 7 | Qdrant query request/filter protocol and rejection of cross-tenant returned payload | Real Qdrant server, managed authentication and HNSW/index operations |
+| 8 | Reciprocal rank fusion and recall arithmetic | Labeled hybrid/reranking ablations |
+| 9 | Tool allowlist/call IDs/budgets and root-scoped fixture read/traversal denial | Real model tool choice, expanded adversarial suite and full agent task |
+| 10 | Action-digest invalidation, rejection, local checkpoint round-trip and prevention of blind uncertain-action replay | Process-crash/power-loss behavior, PostgreSQL concurrency, expiry, policy freshness and real idempotent action service |
+| 11 | Actual SDK discovery, typed call and tool error over in-memory and separate-process stdio transports | Remote HTTP authentication, tenant backend and real host integration |
+| 12 | Scoped findings and deterministic aggregation of concurrent specialist fixtures; official model SDK protocol through httptest | Live SDK/model comparisons and measured multi-agent task quality |
+| 13 | Evaluation hard gates and actual nested spans exported through the Go telemetry SDK | Judge calibration, collector delivery, cross-service traces and live sampling |
+| 14 | Trusted-principal tenant/operation checks | Verified identity plumbing and full adversarial application tests |
+| 15 | Mutex-protected concurrent reservations and idempotent/conflict-detecting settlement | Durable replicated accounting and provider reconciliation |
+| 16 | Consistent modality normalization/clarification on synthetic extracted fields | Real vision/transcription accuracy and correction experience |
+| 17 | HTTP authentication, input/extra-field/second-object validation and deterministic service response; compiled service smoke check | Real model context, overload/cancellation experiments, durable queue and cloud deployment |
+| 18 | Required nonempty portfolio artifact presence | Artifact truth/quality, mock interview and completed capstones |
+
+The tests intentionally include a mechanically valid unsupported claim to show that typed JSON/source membership does not establish factual support. A test passing that fixture is documentation of the validator's limit, not approval of the invented claim.
+
+## Documentation checks
+
+Checked one course per stage, all relative navigation/source links and anchors, balanced code fences and consistent source copies. Every inline Go program is matched against a committed `.go` file compiled in the checked modules. No executable examples, setup steps or live-call commands require another programming language.
+
+The old Stage 10 graph-framework filename is removed and all references point to the Go workflow course. The migration table mentions prior technologies for scope transparency; it is not a required installation path. Both capstones explicitly require Go implementations and the same evidence/permission boundaries.
+
+## Not executed during preparation
+
+- Paid model, embedding, vision or transcription calls, actual API account permissions/credits and model-quality benchmarks.
+- Real PostgreSQL/Qdrant server operations, managed vector search, authenticated remote MCP and distributed workflow/queue recovery.
+- Docker image builds, image-registry operations, public-cloud deployment, provider billing or cloud teardown.
+- A full capstone application, real repository issue review, production telemetry backend or mock interview.
+
+These remain learner-run exercises with their own completion criteria. Local HTTP responses, fixture data and synthetic execution receipts must remain labeled as such. Authoring checks do not count as the learner completing a stage.

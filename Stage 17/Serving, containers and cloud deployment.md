@@ -20,82 +20,116 @@ Separate endpoints for submitting work, inspecting status, streaming progress, a
 | Stream progress | Draft progress and terminal event | Partial text is not validated final output |
 | Cancel | Cancellation request/status | Already executed effects may need reconciliation |
 
-Use Pydantic request/response models, explicit error categories and a stable request ID. Keep business/workflow logic behind interfaces so transport code does not become the only implementation of policy.
+Use Go request/response structs with explicit decoding and validation, explicit error categories and a stable request ID. Keep business/workflow logic behind interfaces so transport code does not become the only implementation of policy.
 
-## Lesson 2 - Run a minimal typed API locally
+## Lesson 2 - Serve a typed API with net/http
 
-Install `fastapi`, `uvicorn`, `httpx` and Pydantic 2 in a local stage environment and lock the resolved versions. Save as `app.py`:
+The [stage17 handler](../examples/stage17/server.go) has a typed request, bounded body, explicit validation, bearer-token teaching fixture, per-process admission limit and a service interface. The [server command](../examples/cmd/server/main.go) sets HTTP timeouts and performs graceful shutdown.
 
-```python
-import asyncio
-import os
-import secrets
-from fastapi import Depends, FastAPI, HTTPException
-from fastapi.security import HTTPBearer
-from pydantic import BaseModel, ConfigDict, Field
+```go
+package stage17
 
-class Request(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    question: str = Field(min_length=1, max_length=2000)
+import (
+	"context"
+	"crypto/subtle"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"strings"
+	"time"
+)
 
-class Reply(BaseModel):
-    summary: str
-    source_ids: list[str]
+type Reply struct {
+	Summary   string   `json:"summary"`
+	SourceIDs []string `json:"source_ids"`
+}
+type Summarizer func(context.Context, string) (Reply, error)
 
-def create_app(token=None):
-    expected = token or os.environ.get("COURSE_API_TOKEN")
-    if not expected:
-        raise RuntimeError("COURSE_API_TOKEN is required")
-    app = FastAPI()
-    bearer = HTTPBearer(auto_error=False)
-    slots = asyncio.Semaphore(2)
-
-    async def authenticate(credentials=Depends(bearer)):
-        if credentials is None or not secrets.compare_digest(credentials.credentials, expected):
-            raise HTTPException(401, "Authentication required")
-
-    @app.get("/health")
-    async def health():
-        return {"process": "alive"}
-
-    @app.post("/summaries", response_model=Reply,
-              dependencies=[Depends(authenticate)])
-    async def summary(request: Request):
-        try:
-            await asyncio.wait_for(slots.acquire(), timeout=0.05)
-        except TimeoutError:
-            raise HTTPException(503, "Capacity exhausted")
-        try:
-            # A deterministic fake: replace through an async adapter later.
-            await asyncio.sleep(0)
-            return Reply(summary="Synthetic source: approval is required.",
-                         source_ids=["fixture-policy-1"])
-        finally:
-            slots.release()
-    return app
-
-if __name__ == "__main__":
-    from fastapi.testclient import TestClient
-    with TestClient(create_app("test-only-token")) as client:
-        assert client.get("/health").status_code == 200
-        assert client.post("/summaries", json={"question": "q"}).status_code == 401
-        headers = {"Authorization": "Bearer test-only-token"}
-        assert client.post("/summaries", headers=headers,
-                           json={"question": "q"}).status_code == 200
-        assert client.post("/summaries", headers=headers,
-                           json={"question": ""}).status_code == 422
-    print("Local API authentication and contract checks passed")
+func New(token string, service Summarizer) (http.Handler, error) {
+	if token == "" || service == nil {
+		return nil, errors.New("token and service required")
+	}
+	mux := http.NewServeMux()
+	slots := make(chan struct{}, 2)
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]string{"process": "alive"})
+	})
+	mux.HandleFunc("POST /summaries", func(w http.ResponseWriter, r *http.Request) {
+		presented := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if r.Header.Get("Authorization") == presented || subtle.ConstantTimeCompare([]byte(presented), []byte(token)) != 1 {
+			http.Error(w, "authentication required", 401)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 8192)
+		defer r.Body.Close()
+		var input struct {
+			Question *string `json:"question"`
+		}
+		dec := json.NewDecoder(r.Body)
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&input); err != nil {
+			var tooLarge *http.MaxBytesError
+			if errors.As(err, &tooLarge) {
+				http.Error(w, "body limit", 413)
+			} else {
+				http.Error(w, "invalid JSON", 400)
+			}
+			return
+		}
+		var extra any
+		if dec.Decode(&extra) != io.EOF {
+			http.Error(w, "one JSON object required", 400)
+			return
+		}
+		if input.Question == nil || strings.TrimSpace(*input.Question) == "" || len(*input.Question) > 2000 {
+			http.Error(w, "question required within limit", 422)
+			return
+		}
+		admission, cancel := context.WithTimeout(r.Context(), 50*time.Millisecond)
+		defer cancel()
+		select {
+		case slots <- struct{}{}:
+			defer func() { <-slots }()
+		case <-admission.Done():
+			http.Error(w, "capacity exhausted", 503)
+			return
+		}
+		ctx, stop := context.WithTimeout(r.Context(), 2*time.Second)
+		defer stop()
+		reply, err := service(ctx, *input.Question)
+		if err != nil {
+			http.Error(w, "dependency unavailable", 502)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(reply)
+	})
+	return mux, nil
+}
 ```
 
-Run `python app.py` for local contract checks. For a local server, export a synthetic `COURSE_API_TOKEN` and run `uvicorn app:create_app --factory --host 127.0.0.1 --port 8080`.
+Run from `examples/`:
 
-The fixed token is a teaching authentication mechanism, not a multiuser identity system. The reply is a deterministic fake and ignores question semantics. Replace it with the real context/model adapter, authenticated identity and evidence validation before calling this an AI-service integration.
+```bash
+go test -v ./stage17
+go test -race ./stage17
+read -r -s -p 'Synthetic local API token: ' COURSE_API_TOKEN
+echo
+export COURSE_API_TOKEN
+go run ./cmd/server
+```
 
-## Lesson 3 - Async execution, deadlines and backpressure
+The command uses a deterministic synthetic summarizer. It does not call a model or inspect the question semantically. Replace that injected function with Stage 1's context/model pipeline and Stage 14's authenticated principal before claiming a real AI-service integration. The fixed token is a local teaching mechanism, not a multiuser identity design.
 
-Use an asynchronous network client inside async handlers. A blocking model or embedding call on the event loop can stall unrelated requests. Isolate CPU-heavy or blocking work in appropriate workers rather than assuming `async def` makes it nonblocking.
+Use `httptest.NewRecorder` for handler checks and `httptest.NewServer` for actual local network/client behavior. Test missing credentials, malformed/oversized JSON, unknown fields, absent question and duplicate final objects separately. Never treat a Go struct's zero values as proof that a required JSON field was supplied.
 
-The semaphore limits one process only. Replicas multiply capacity; global provider quotas and budget reservations need shared control. Use bounded admission queues, per-user limits and cancellation. Return an explicit overload response rather than letting queues grow without bound.
+## Lesson 3 - Goroutines, deadlines and backpressure
+
+Go HTTP handlers run concurrently. Propagate `r.Context()` to model, retrieval and SQL requests, use bounded channels/semaphores and cap goroutine creation. A goroutine is not a resource budget, and a context cannot preempt a dependency that ignores cancellation. Keep shared state synchronized and verify it with the race detector.
+
+The buffered admission channel limits one process only. Replicas multiply capacity; global provider quotas and budget reservations need shared control. Use bounded admission queues, per-user limits and cancellation. Return an explicit overload response rather than letting queues grow without bound.
 
 Set an end-to-end deadline covering queue wait, retrieval, retries, generation and final validation. Propagate remaining time to dependencies. A cancelled client should not automatically erase durable job state or authorize replay of uncertain effects.
 
@@ -105,7 +139,7 @@ Set an end-to-end deadline covering queue wait, retrieval, retries, generation a
 
 For long workflows, persist a job and enqueue its identifier transactionally through an appropriate outbox/queue design. A worker acquires work, loads authoritative state and resumes the workflow. Use idempotency keys and reconciliation for action dispatch.
 
-FastAPI background callbacks are useful for some in-process tasks, but they are not a durable distributed queue. A process crash can lose unfinished work. Demonstrate the failure before choosing your worker system.
+Launching `go work(ctx)` after returning HTTP 202 is not a durable job queue. A process crash can lose unfinished goroutine work. Persist accepted job state and use a durable queue/outbox/worker design before promising recoverable asynchronous execution.
 
 For streaming, distinguish progress from final validated output. Include job/run ID, event sequence and terminal status. Handle disconnects, duplicate delivery and resumption policy. An interrupted JSON stream must not become an accepted structured answer.
 
@@ -113,21 +147,24 @@ For streaming, distinguish progress from final validated output. Include job/run
 
 ## Lesson 5 - Package with Docker
 
-Build from a stage-local `requirements.lock.txt` and `app.py`. A starting Dockerfile is:
+Build the committed Go server from the repository root. A starting Dockerfile is provided as [Dockerfile](../Dockerfile):
 
 ```dockerfile
-FROM python:3.12-slim
-WORKDIR /app
-COPY requirements.lock.txt .
-RUN python -m pip install --no-cache-dir -r requirements.lock.txt
-RUN useradd --create-home --uid 10001 appuser
-COPY app.py .
-USER appuser
+FROM golang:1.26 AS build
+WORKDIR /src
+COPY examples/ ./
+RUN CGO_ENABLED=0 go build -trimpath -o /course-server ./cmd/server
+FROM scratch
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=build /course-server /course-server
+USER 65532:65532
 EXPOSE 8080
-CMD ["uvicorn", "app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080"]
+ENTRYPOINT ["/course-server"]
 ```
 
-Before your reproducible-build deliverable, pin the base image by the actual verified digest and lock dependencies for the target platform. Exclude credentials, virtual environments and local results with `.dockerignore`. Inject secrets at runtime, not through `COPY`, build arguments or image layers.
+The CA bundle is retained for future outbound HTTPS model/database clients. Build the core server with `CGO_ENABLED=0`; the explicit checkpoint/database extensions may have different requirements. Keep API secrets out of build inputs and inject them at runtime. `go.mod`/`go.sum` lock module versions; pin the base-image digest separately for the reproducible container exercise.
+
+Before your reproducible-build deliverable, pin the base image by the actual verified digest and verify Go module versions for the target platform. Exclude credentials, virtual environments and local results with `.dockerignore`. Inject secrets at runtime, not through `COPY`, build arguments or image layers.
 
 Build the image, record its digest, run it locally with a synthetic runtime secret and inspect logs for credential leakage. Add readiness separately from process liveness: readiness should reflect the dependencies needed to accept work without making an expensive model call on every probe.
 
@@ -171,16 +208,25 @@ Explain why process health differs from readiness, why a local semaphore cannot 
 
 ## Primary references
 
-- [FastAPI testing](https://fastapi.tiangolo.com/tutorial/testing/)
-- [FastAPI concurrency](https://fastapi.tiangolo.com/async/)
-- [FastAPI background task caveats](https://fastapi.tiangolo.com/tutorial/background-tasks/)
+- [Go HTTP handler/client testing](https://pkg.go.dev/net/http/httptest)
+- [Go concurrency and synchronization](https://pkg.go.dev/sync)
+- [Go context and cancellation](https://pkg.go.dev/context)
 - [Docker build practices](https://docs.docker.com/build/building/best-practices/)
 - [App Runner image-based services](https://docs.aws.amazon.com/apprunner/latest/dg/service-source-image.html)
 - [App Runner IAM roles](https://docs.aws.amazon.com/apprunner/latest/dg/security_iam_service-with-iam.html)
 - [App Runner environment and secret references](https://docs.aws.amazon.com/apprunner/latest/dg/env-variable-manage.html)
 
-## Working directory and verification boundary
 
-Create `Stage 17/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage17/server.go](../examples/stage17/server.go); its [table/behavior tests](../examples/stage17/server_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage17
+go test -race ./stage17
+```
+
+Keep your own extension under `examples/stage17` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

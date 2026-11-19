@@ -20,52 +20,67 @@ Version gateway policy independently from model prompts. Audit the resolved prov
 
 A check-then-increment counter can overspend when requests run concurrently. Reserve a bounded maximum before dispatch, then settle against verified usage. If a timeout leaves usage unknown, retain a conservative reservation until reconciliation according to the lab's declared policy. Do not silently record zero cost.
 
-Save this single-process concurrency exercise as `budget_ledger.py`:
+Save this single-process concurrency exercise as `budget_ledger.go`:
 
-```python
-from threading import Lock
+```go
+package stage15
 
-class Budget:
-    def __init__(self, limit):
-        self.limit = limit
-        self.spent = 0
-        self.holds = {}
-        self.lock = Lock()
+import (
+	"errors"
+	"sync"
+)
 
-    def reserve(self, request_id, maximum):
-        if maximum <= 0:
-            raise ValueError("Maximum must be positive")
-        with self.lock:
-            if request_id in self.holds:
-                raise ValueError("Duplicate reservation")
-            if self.spent + sum(self.holds.values()) + maximum > self.limit:
-                raise PermissionError("Budget exhausted")
-            self.holds[request_id] = maximum
+type Budget struct {
+	mu                 sync.Mutex
+	limit, spent, held int64
+	holds, settled     map[string]int64
+}
 
-    def settle(self, request_id, actual):
-        with self.lock:
-            maximum = self.holds[request_id]
-            if not 0 <= actual <= maximum:
-                raise ValueError("Usage exceeds reserved bounds; investigate")
-            del self.holds[request_id]
-            self.spent += actual
-
-if __name__ == "__main__":
-    ledger = Budget(100)
-    ledger.reserve("a", 80)
-    try:
-        ledger.reserve("b", 30)
-    except PermissionError:
-        pass
-    else:
-        raise AssertionError("Concurrent hold could overspend")
-    ledger.settle("a", 40)
-    ledger.reserve("b", 30)
-    assert ledger.spent + sum(ledger.holds.values()) == 70
-    print("Reservation and settlement checks passed")
+func New(limit int64) *Budget {
+	return &Budget{limit: limit, holds: map[string]int64{}, settled: map[string]int64{}}
+}
+func (b *Budget) Reserve(id string, maximum int64) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if id == "" || maximum <= 0 {
+		return errors.New("invalid reservation")
+	}
+	if _, ok := b.holds[id]; ok {
+		return errors.New("duplicate reservation")
+	}
+	if _, ok := b.settled[id]; ok {
+		return errors.New("request already settled")
+	}
+	if maximum > b.limit-b.spent-b.held {
+		return errors.New("budget exhausted")
+	}
+	b.holds[id] = maximum
+	b.held += maximum
+	return nil
+}
+func (b *Budget) Settle(id string, actual int64) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if old, ok := b.settled[id]; ok {
+		if old == actual {
+			return nil
+		}
+		return errors.New("conflicting settlement")
+	}
+	maximum, ok := b.holds[id]
+	if !ok || actual < 0 || actual > maximum {
+		return errors.New("missing reservation or usage exceeds bounds")
+	}
+	delete(b.holds, id)
+	b.held -= maximum
+	b.spent += actual
+	b.settled[id] = actual
+	return nil
+}
+func (b *Budget) Totals() (int64, int64) { b.mu.Lock(); defer b.mu.Unlock(); return b.spent, b.held }
 ```
 
-Units are invented integer budget units, not a real provider invoice. A production multi-process ledger needs durable transactions, idempotent settlement, reconciliation and verified pricing bounds. A Python lock protects one process only. Extend the lab with two threads competing for the remaining budget, then port the ledger to a transactional store.
+Units are invented integer budget units, not a real provider invoice. A production multi-process ledger needs durable transactions, idempotent settlement, reconciliation and verified pricing bounds. A Go mutex protects one process only. The committed concurrent goroutine test proves one reservation wins when two compete for the remaining budget. Port the ledger to transactional shared storage for several service replicas.
 
 ## Lesson 3 - Credentials, quotas and failure handling
 
@@ -116,8 +131,17 @@ Explain why reserve-before-dispatch matters, why an in-process lock does not pro
 
 Use the selected provider's official authentication, limits and model-capability documentation when implementing adapters. The ledger example is provider-independent and makes no assertion about current prices.
 
-## Working directory and verification boundary
 
-Create `Stage 15/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage15/budget.go](../examples/stage15/budget.go); its [table/behavior tests](../examples/stage15/budget_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage15
+go test -race ./stage15
+```
+
+Keep your own extension under `examples/stage15` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

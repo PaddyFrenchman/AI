@@ -1,0 +1,4 @@
+[
+ {"id":"issue-note-1","text":"A regression test was added on a feature branch. No merge result or test execution result is supplied."},
+ {"id":"issue-note-2","text":"A reviewer requested evidence that duplicate requests are handled safely."}
+]

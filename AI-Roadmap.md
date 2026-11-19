@@ -10,7 +10,9 @@ The detailed courses are organized as `Stage 1` through `Stage 18`, matching mod
 
 Work through modules M01-M18 in order. Introduce tests, security boundaries, and basic traces in the first exercise; the later modules deepen them. Each module has a practical deliverable and a way to check understanding. Keep a learning log containing a hypothesis, experiment, result, failure example, and next decision.
 
-Use Python for the initial labs, including the syllabus's LangGraph, FastMCP, FastAPI, Pydantic, FAISS, and Hugging Face exercises. Reimplement the core agent loop in Go afterward to connect the work with your existing backend skills. A framework is a learning target here, not a requirement for every production architecture.
+Go is the required implementation language throughout the course. Use Go structs/interfaces, `encoding/json`, `net/http`, `context`, `testing`/`httptest`, `database/sql`, typed workflow transitions, the official MCP Go SDK and OpenTelemetry Go. Start with explicit HTTP, then compare the official OpenAI Go client. No secondary programming language is required.
+
+The original syllabus names particular implementations such as LangGraph, FastMCP, Pydantic, FastAPI and FAISS. The revised course teaches their underlying workflow, protocol, validation, serving and retrieval concepts through Go implementations; it does not claim hands-on training in those named libraries. See [GO-MIGRATION.md](GO-MIGRATION.md) for the exact mapping and scope.
 
 An **agent** lets a model choose actions, observe tool results, and revise its approach toward a bounded goal. A **workflow** follows application-defined transitions. A **RAG system** retrieves evidence to ground generation; it does not necessarily need an agent. Application code owns permissions, durable state, validation, recovery, and stopping conditions. A prompt is not an authorization boundary.
 
@@ -24,21 +26,21 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 |---|---:|---|---|
 | Prompt Engineering and Model Behavior | 11 | Partial | M01: instruction hierarchy, role and few-shot experiments, sampling/budget report |
 | LLM APIs and Model Integration | 11 | Partial | M01: raw HTTP, SDK, streaming, replaceable provider adapters |
-| Structured Outputs and Validation | 11 | Partial | M01: typed output validation; M06: the RAG/FAISS exercise actually listed under this heading |
+| Structured Outputs and Validation | 11 | Partial | M01: typed output validation; M06: the RAG/exact-search exercise actually listed under this heading |
 | Context Engineering and Prompt Architecture | 11 | Partial | M02: context budgets, compaction, progressive disclosure, caching experiment |
 | Coding Agents and Project Configuration | 12 | Missing | M04: investigation, instruction files, skills, subagents, hooks, debugging and review |
 | Spec-Driven Development | 12 | Partial | M03-M04: incomplete repository, implementation specifications, reference behavior |
 | Verification-Driven Loop Engineering | 12 | Partial | M04 and M13: predeclared gates, bounded improvement loop, regression and rollback |
 | Enterprise Data and Business Context Integration | 13 | Partial | M05: permission-aware joins of SQL/API data, documents, and runtime context |
 | RAG Architecture and Document Ingestion | 13 | Partial | M06: parser and chunking comparison, ingestion lifecycle, grounded answers |
-| Embeddings and Vector Search | 13 | Partial | M06: dimensions, normalization, metrics, exact FAISS kNN and retrieval tuning |
+| Embeddings and Vector Search | 13 | Partial | M06: dimensions, normalization, metrics, exact Go kNN and retrieval tuning |
 | Managed Vector Search | 13 | Missing | M07: managed cloud index, HNSW, mappings, scalable ingestion and operations |
 | Advanced Retrieval and Reranking | 14 | Partial | M08: metadata filters, hybrid search, reciprocal rank fusion, rewriting and reranking |
 | RAG Quality and Retrieval Diagnostics | 14 | Partial | M08 and M13: separate retrieval, context-selection and generation failures |
 | Tool Use and Function Calling | 14 | Covered | M09: complete validated tool round trip, error handling, truthful action status |
 | Agent Loops and ReAct | 14 | Covered | M09: plan/act/observe/revise, feedback, bounded recovery, looping diagnostics |
-| Stateful Workflow Orchestration | 15 | Partial | M10: LangGraph typed state, edges, checkpoints, approval and crash recovery |
-| Model Context Protocol (MCP) | 15 | Partial | M11: FastMCP server/client, discovery, contracts, transport and authentication lab |
+| Stateful Workflow Orchestration | 15 | Partial | M10: Go typed state, transitions, checkpoints, approval and crash recovery |
+| Model Context Protocol (MCP) | 15 | Partial | M11: official Go MCP server/client, discovery, contracts, transport and authentication lab |
 | Multi-Agent Patterns | 15 | Partial | M12: router, supervisor, specialists, delegation, handoff and cost comparison |
 | AI System Architecture | 15 | Partial | M03 and capstone: boundaries, interfaces, data flows, state and measurable constraints |
 | Design-Driven Development | 16 | Partial | M03-M04: interfaces and design before code, conformance review afterward |
@@ -47,18 +49,18 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 | AI Evaluation and Regression Testing | 16 | Partial | M13: golden sets, reference metrics, judge calibration and production sampling |
 | AI Security and Guardrails | 17 | Partial | M14: injection, confused deputy, permission-aware retrieval, PII and fail-closed policies |
 | LLM Gateway and AI Governance | 17 | Missing | M15: centralized keys, quotas, provider policy, audit and controlled migration |
-| LLM Serving and API Design | 17 | Partial | M17: FastAPI/Pydantic, streaming, async concurrency, queues and backpressure |
+| LLM Serving and API Design | 17 | Partial | M17: Go net/http/struct validation, streaming, bounded goroutine concurrency, queues and backpressure |
 | Containers and Public-Cloud Deployment | 17 | Missing | M17: Docker, secrets, reproducible builds, cloud IAM and live verification |
 | AI Engineering Technical Interview Preparation | 18 | Missing | M18: architecture, debugging, trade-offs, recorded explanations and portfolio |
 
-**Source inconsistency:** page 11 labels one row "Structured Outputs and Validation", but its bullets describe RAG, embeddings, vector databases, kNN, FAISS/Hugging Face, and document Q&A. This roadmap covers both the heading's natural subject in M01 and every listed retrieval subject in M06-M08.
+**Source inconsistency:** page 11 labels one row "Structured Outputs and Validation", but its bullets describe RAG, embeddings, vector databases, kNN, named retrieval libraries/services, and document Q&A. This roadmap covers both the heading's natural subject in M01 and every listed retrieval subject in M06-M08.
 
 ## Setup and evidence conventions
 
-- Create a Python environment, Git repository, CLI entry point, dependency lockfile, pytest setup, and `.env.example` without credentials. Pin actual dependency versions when implementing; verify API features, model availability, prices, and cloud limits at that time.
+- Use the committed Go modules, CLI entry points, `go.mod`/`go.sum`, table-driven tests and `.env.example` without credentials. Pin actual dependency versions when implementing; verify API features, model availability, prices, and cloud limits at that time.
 - Start with one public-cloud model API, then compare a second provider or a local Ollama endpoint through a replaceable adapter. Check structured-output and tool support rather than assuming compatibility.
 - Set a small model budget, maximum run duration, and token/tool-call limits. Use synthetic company records and a small fixture repository for the labs.
-- Suggested layout: `src/models/`, `src/context/`, `src/retrieval/`, `src/agent/`, `src/tools/`, `src/workflows/`, `src/api/`, `tests/`, `evals/`, `fixtures/`, `infra/`, and `docs/decisions/`.
+- Suggested layout: `cmd/`, `internal/models/`, `internal/context/`, `internal/retrieval/`, `internal/agent/`, `internal/tools/`, `internal/workflows/`, `internal/api/`, `tests/`, `evals/`, `fixtures/`, `infra/`, and `docs/decisions/`.
 - Store machine-checkable results in `evals/results/` and short explanations in `docs/learning/`. Record commit, dataset, prompt, model, embedding and configuration versions. Redact credentials and personal data from traces.
 - Freeze a small evaluation set before tuning. Separate development cases from held-out cases. Do not treat one successful demonstration as proof of reliability.
 
@@ -72,7 +74,7 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 - Context windows, input/output token accounting, output budgets, temperature and top-p where supported. Change one variable at a time and measure behavior across repeated runs; low temperature does not guarantee identical results.
 - Authentication, message roles, request/response structure, raw HTTP requests versus SDK abstractions, public-cloud integration, streaming events, cancellation, timeouts and transient failures.
 - Provider adapters that isolate request formats, streaming, usage reporting, errors and capability differences. Compare model behavior rather than only SDK syntax.
-- Schema-constrained outputs, JSON Schema, Pydantic validation, required fields, enums and semantic checks. Distinguish malformed output, refusal, truncation, unsupported evidence and valid-but-wrong data.
+- Schema-constrained outputs, JSON Schema, explicit Go JSON/field validation, required fields, enums and semantic checks. Distinguish malformed output, refusal, truncation, unsupported evidence and valid-but-wrong data.
 
 **Mini-project 1, retained: issue triage CLI.** Start with five fictional GitHub issues and expand to at least ten, including ambiguous cases. Classify bug/feature/question and return `{classification, rationale, source_ids}`. Make one raw HTTP call and an equivalent SDK call. Add streaming and route the same task through two model adapters. Compare zero-shot with few-shot prompts and supported sampling controls; report validity, correctness, latency and estimated cost.
 
@@ -149,7 +151,7 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 - Build the full pipeline: load and parse enterprise PDFs/Markdown, extract text and metadata, chunk, embed, store, retrieve, assemble context, generate and validate citations.
 - Compare fixed-size, recursive, sentence-aware, semantic and overlapping chunking. Preserve document identity, page/section, version, permissions and ingestion time. Handle duplicate documents, updates, deletion and parsing failures.
 - Embedding models, vector dimensions, normalization, cosine similarity, dot product and Euclidean distance. Keep embedding model/version and index dimensions consistent.
-- Build an exact k-nearest-neighbour baseline with FAISS and an open-source embedding model through Hugging Face tooling. Compare with keyword retrieval before adding infrastructure.
+- Build an exact k-nearest-neighbour baseline in Go and obtain real embeddings through a documented HTTP API, including an externally served open-source model if chosen. Compare with keyword retrieval before adding infrastructure.
 - Explain brute-force search cost as document count and dimensions grow. Tune top-k, chunk size, overlap and similarity thresholds against labeled questions, rather than arbitrary defaults.
 
 **Mini-project 3, retained and expanded: project documentation question-answerer.** Index architecture notes and issue descriptions. Compare keyword search with exact vector search on at least twenty questions. Include missing evidence, conflicting document versions, paraphrases and exact identifiers. Return citations or "not established"; prefer explicitly authoritative versions when they disagree. Compare the five chunking strategies on the same corpus and report retrieval quality, ingestion time, context size and answer support.
@@ -166,7 +168,7 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 - Define index mappings, vector fields, document metadata and permission filters. Plan scalable batched ingestion, retries, idempotent updates and failed-item handling.
 - Operate the index: authentication, capacity, monitoring, backups or source-based rebuilds, reindexing, embedding migrations and safe index switching.
 
-**Lab:** ingest the M06 corpus into one managed service, using a small budget and synthetic data. Compare approximate retrieval with the exact FAISS baseline. Vary supported HNSW search/index parameters and record recall@k and latency. Simulate a partial ingestion failure, then change embedding dimensions using a separate index and controlled cutover.
+**Lab:** ingest the M06 corpus into one managed service, using a small budget and synthetic data. Compare approximate retrieval with the exact Go baseline. Vary supported HNSW search/index parameters and record recall@k and latency. Simulate a partial ingestion failure, then change embedding dimensions using a separate index and controlled cutover.
 
 **Completion criteria:** produce repeatable ingestion and rebuild procedures; explain measured recall loss; demonstrate filter correctness and a recoverable failed batch; document cloud resource teardown. A local HNSW experiment is useful preparation but does not complete the managed-cloud objective.
 
@@ -196,17 +198,17 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 - Allowlisted tools, idempotency, deadlines, retry classification, output-size limits and safe error reporting. Distinguish an empty result from a failed tool and an uncertain write from a confirmed failure.
 - Maximum turns, tool calls, time and spend; detect repeated ineffective calls, silent looping and confident failure. Measure tool-choice quality and loop efficiency.
 
-**Mini-project 2, retained: read-only repository assistant.** Implement the loop yourself with only `list_files`, `read_file` and `search_text` over a fixture repository. Locate a feature with file/line evidence. Deny traversal, secret reads and access outside the root. Add an absent answer and a broken tool response. First implement in Python, then optionally port the same contract and cases to Go.
+**Mini-project 2, retained: read-only repository assistant.** Implement the loop yourself with only `list_files`, `read_file` and `search_text` over a fixture repository. Locate a feature with file/line evidence. Deny traversal, secret reads and access outside the root. Add an absent answer and a broken tool response. Implement the controller and contracts directly in Go; verify boundary behavior with scripted model proposals and HTTP fixtures before live model trials.
 
 **Completion criteria:** trace two tool calls end to end; invalid names and arguments fail safely; repeated calls terminate within budget; final reporting separates completed, blocked, rejected, recommended and failed actions, with "unknown outcome" where execution cannot be confirmed.
 
-## M10 - Stateful workflows and LangGraph
+## M10 - Stateful workflows and recovery in Go
 
-**Stage 10 course:** [Stateful workflows and LangGraph](Stage%2010/Stateful%20workflows%20and%20LangGraph.md).
+**Stage 10 course:** [Stateful workflows and recovery in Go](Stage%2010/Stateful%20workflows%20and%20recovery%20in%20Go.md).
 
 **Learn**
 
-- LangGraph typed state, nodes, edges, conditional transitions and durable checkpointing. Compare the graph with a deterministic state machine and the M09 autonomous loop.
+- Go typed state and transition functions, canonical action digests, conditional transitions and durable checkpointing. Compare the graph with a deterministic state machine and the M09 autonomous loop.
 - Approval gates, interrupts, resumable execution and explicit action status. Persist approvals against a concrete proposed action and invalidate approval if its material parameters change.
 - Continue safely after approval or rejection; implement fallbacks, termination, cancellation and failure recovery. Use idempotency and reconciliation when a crash occurs after a side effect but before its checkpoint.
 
@@ -223,11 +225,11 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 **Learn**
 
 - MCP client/server architecture, capability discovery and tool invocation. Understand tools and, where useful, resources and prompts as distinct capabilities.
-- Build a FastMCP server with typed contracts around the existing repository and synthetic business-data tools. Connect a standalone client and an agent/coding environment.
+- Build an MCP server using the official Go SDK and typed contracts around the existing repository and synthetic business-data tools. Connect a standalone client and an agent/coding environment.
 - Compare local stdio with a supported remote HTTP transport; study authentication, identity propagation, timeouts, retries and error handling. Verify current transport/authentication guidance when implementing.
 - Enforce authorization at the server and underlying data/action layers. Tool discovery is not permission to execute an action.
 
-**Lab:** expose `search_documents` and `get_access_request` through a FastMCP server; invoke them from a separate client and from the workflow. Test malformed arguments, an unauthorized identity, unavailable server, expired authentication and an incompatible contract version. Trace the request through client, server and backend API/database.
+**Lab:** expose `search_documents` and `get_access_request` through the Go MCP server; invoke them from a separate client and from the workflow. Test malformed arguments, an unauthorized identity, unavailable server, expired authentication and an incompatible contract version. Trace the request through client, server and backend API/database.
 
 **Completion criteria:** demonstrate discovery and typed invocation; distinguish transport failures from tool errors; document which calls can be retried safely; show that attaching another client does not bypass data permissions.
 
@@ -237,7 +239,7 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 **Learn**
 
-- Rebuild an earlier project with the OpenAI Agents SDK and compare sessions, handoffs, guardrails, hosted tools and tracing with the hand-built loop and LangGraph workflow.
+- Compare raw HTTP with the official OpenAI Go client behind the same Go controller. Implement sessions, handoffs, guardrails, hosted-tool policy and tracing in application code; a model SDK is not an orchestration engine.
 - Supervisor, router, specialist, delegation and handoff patterns. Use distinct specialist roles or permission domains only when benefits justify coordination.
 - Context isolation, shared-state ownership, typed cross-agent contracts, result aggregation, disagreement handling and provenance across agents.
 - Reliability, latency, observability and cost trade-offs, including compounded errors, duplicated work, cancellation and overall budgets.
@@ -311,8 +313,8 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 **Learn**
 
-- FastAPI service boundaries and Pydantic request/response models, health/readiness checks, streaming endpoints and consistent error/status responses.
-- Async execution and concurrency; isolate blocking work, propagate deadlines and cancellation. Use queues and scheduling for long runs, idempotency keys for retries, and backpressure/admission limits for overload.
+- Go net/http service boundaries and validated request/response structs, health/readiness checks, streaming endpoints and consistent error/status responses.
+- Context-aware execution and bounded goroutine concurrency; isolate blocking work, propagate deadlines and cancellation. Use queues and scheduling for long runs, idempotency keys for retries, and backpressure/admission limits for overload.
 - Keep model/workflow logic separate from the operational runtime. Persist job/checkpoint state and support safe restart and reconciliation.
 - Docker packaging, locked dependencies, reproducible builds, configuration and secret management. Design a public-cloud deployment with least-privilege IAM for the service, storage and approved model access.
 - Verify a running deployment, rather than stopping at a successful image build: identity, network paths, health, logs/traces, quotas, streaming and recovery. Track resource costs and document teardown.
@@ -355,7 +357,7 @@ Connect tools and MCP to a stateful workflow with validation, retries, approval 
 
 ### Increment C - Deploy and evaluate
 
-Expose the workflow through FastAPI, package with Docker, deploy to public cloud, and apply gateway policy. Include at least one visual and one audio-input example. Trace model, retrieval, tool and workflow activity, and report quality, failure rate, latency and spend. Benchmark a specialist-agent variant against the single-agent baseline; retain whichever is justified by evidence.
+Expose the workflow through Go net/http, package with Docker, deploy to public cloud, and apply gateway policy. Include at least one visual and one audio-input example. Trace model, retrieval, tool and workflow activity, and report quality, failure rate, latency and spend. Benchmark a specialist-agent variant against the single-agent baseline; retain whichever is justified by evidence.
 
 **Gate:** demonstrate the running deployment, quality gates, operational recovery, least-privilege identity, a red-team case and rollback. Deliver architecture, API documentation, threat model, evaluation set/results, redacted traces, runbook, reproducible deployment instructions and a short demo.
 
@@ -374,18 +376,18 @@ Deliver a CLI, README, threat model, at least thirty evaluation cases, a cost/la
 - [ ] M03: architecture, specifications and acceptance criteria
 - [ ] M04: coding-agent configuration and bounded verification loop
 - [ ] M05: structured business data and permission-aware context
-- [ ] M06: ingestion, chunking, embeddings and exact FAISS retrieval
+- [ ] M06: ingestion, chunking, embeddings and exact Go retrieval
 - [ ] M07: managed HNSW retrieval and index operations
 - [ ] M08: hybrid retrieval, reranking and diagnostics
 - [ ] M09: hand-built repository agent and validated tool loop
-- [ ] M10: LangGraph approval, checkpoints and recovery
-- [ ] M11: FastMCP server/client and integration
-- [ ] M12: framework and multi-agent comparison
+- [ ] M10: Go workflow approval, checkpoints and recovery
+- [ ] M11: official Go MCP server/client and integration
+- [ ] M12: Go SDK/controller and multi-agent comparison
 - [ ] M13: evaluation harness, traces and regression gates
 - [ ] M14: hardened service and adversarial cases
 - [ ] M15: gateway, quotas, governance and migration
 - [ ] M16: text, visual and audio input
-- [ ] M17: FastAPI, Docker and verified cloud deployment
+- [ ] M17: Go HTTP serving, Docker and verified cloud deployment
 - [ ] M18: interview practice and portfolio
 - [ ] Company capstone: knowledge, governed action and deployed evaluation
 - [ ] Futura/e-UBL21 reviewer: personal application and evidence report
@@ -411,14 +413,12 @@ Deliver a CLI, README, threat model, at least thirty evaluation cases, a cost/la
 
 ## Reference strategy
 
-Use the supplied syllabus as the coverage checklist, not as API documentation. For each lab, consult the current official documentation for its model provider and the named tools: OpenAI Agents SDK, LangGraph, MCP/FastMCP, FAISS, Hugging Face, FastAPI, Pydantic, Docker and the selected cloud/vector service. Record exact versions and working examples in the lab README; SDK syntax, transport details, model capabilities, pricing and deployment limits must be checked when implementing.
+Use the supplied syllabus as a topic checklist and the [Go course index](README.md) as the implementation path. Use the committed Go examples and SDK integrations, each with its own `go.mod` and tests. Record exact toolchain/dependency versions and real model/index configurations when experimenting. The [Go migration review](GO-MIGRATION.md) records the replacement of language-specific libraries by Go mechanisms without pretending the named libraries themselves were taught.
 
-The original roadmap's OpenAI reference entry points are retained below for continuity:
+- [Go HTTP](https://pkg.go.dev/net/http), [JSON](https://pkg.go.dev/encoding/json), [context](https://pkg.go.dev/context), [testing](https://pkg.go.dev/testing) and [database integration](https://go.dev/doc/tutorial/database-access)
+- [Official OpenAI Go SDK](https://github.com/openai/openai-go)
+- [Official MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk)
+- [OpenTelemetry Go](https://opentelemetry.io/docs/languages/go/instrumentation/)
+- [OpenAI Responses protocol](https://developers.openai.com/api/reference/resources/responses/methods/create)
 
-- [OpenAI Agents SDK quickstart](https://openai.github.io/openai-agents-python/quickstart/)
-- [Agents SDK agents and orchestration](https://openai.github.io/openai-agents-python/agents/)
-- [Agents SDK tools](https://openai.github.io/openai-agents-python/tools/)
-- [Agents SDK sessions](https://openai.github.io/openai-agents-python/sessions/)
-- [OpenAI API overview and Responses](https://platform.openai.com/docs/overview)
-
-The curriculum describes what to learn and demonstrate; it does not assert that one vendor, framework, cloud or model is required for the final architecture.
+The curriculum specifies what to learn and demonstrate. Paid API calls, managed search, model-quality comparisons and cloud deployment remain learner-run integration work, separate from the offline test suite described in [VALIDATION.md](VALIDATION.md).

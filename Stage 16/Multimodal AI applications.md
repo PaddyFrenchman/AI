@@ -24,11 +24,15 @@ Store original media separately during the synthetic lab so extraction mistakes 
 
 Small text, cropped fields, low contrast, rotated images and table layout can cause errors. A vision-capable model may interpret a screenshot without producing an OCR-perfect transcript. Do not assume every visual detail has been read correctly.
 
+In Go, bound upload bytes, inspect dimensions with `image.DecodeConfig`, and use the documented model image-input contract through `net/http` and `encoding/json`. If that contract accepts a data URL, encode the already validated bytes with `encoding/base64`; do not let a model choose arbitrary fetch URLs or local paths.
+
 Create five synthetic access-form screenshots with clear, blurred, cropped, contradictory and malicious-instruction variants. For each, label the intended employee/application/access level. Include a screenshot where two similar application names appear.
 
 Select a model with documented image support and follow its official request format. Record image preprocessing, resolution/detail settings where supported, upload/reference method and model version. Measure extraction correctness independently of the later recommendation.
 
 ## Lesson 3 - Treat speech transcription as an uncertain source
+
+Implement the file-transcription upload with `mime/multipart`, `http.NewRequestWithContext`, a bounded reader and the selected provider's documented response contract. Keep media identity and actor scope in application-owned state; the transcript is evidence, not authority.
 
 Record five short synthetic requests, including background noise, an accent, a correction mid-sentence, an ambiguous application name and a negation such as "do not request admin access." Keep a manual reference transcript.
 
@@ -38,38 +42,28 @@ Measure word error rate if useful, but also measure task-critical field accuracy
 
 ## Lesson 4 - Validate before proposing action
 
-Save this modality-independent exercise as `media_normalization.py`:
+Save this modality-independent exercise as `media_normalization.go`:
 
-```python
-from dataclasses import dataclass
+```go
+package stage16
 
-@dataclass(frozen=True)
-class Candidate:
-    modality: str
-    employee: str | None
-    application: str | None
-    access: str | None
-    source_id: str
-    uncertain: bool
+import "errors"
 
-def normalize(item, allowed_applications):
-    if item.modality not in {"text", "image", "audio"} or not item.source_id:
-        raise ValueError("Invalid media provenance")
-    if item.uncertain or not all((item.employee, item.application, item.access)):
-        return {"status": "needs_clarification", "source_id": item.source_id}
-    if item.application not in allowed_applications or item.access not in {"viewer", "editor"}:
-        return {"status": "needs_clarification", "source_id": item.source_id}
-    return {"status": "candidate", "employee": item.employee,
-            "application": item.application, "access": item.access,
-            "source_id": item.source_id}
+type Candidate struct {
+	Modality, Employee, Application, Access, SourceID string
+	Uncertain                                         bool
+}
+type Request struct{ Status, Employee, Application, Access, SourceID string }
 
-if __name__ == "__main__":
-    for mode in ("text", "image", "audio"):
-        item = Candidate(mode, "e1", "docs", "viewer", "source-1", False)
-        assert normalize(item, {"docs"})["status"] == "candidate"
-    ambiguous = Candidate("audio", "e1", "docs", "viewer", "audio-2", True)
-    assert normalize(ambiguous, {"docs"})["status"] == "needs_clarification"
-    print("Modality-neutral validation checks passed")
+func Normalize(c Candidate, allowed map[string]bool) (Request, error) {
+	if c.SourceID == "" || (c.Modality != "text" && c.Modality != "image" && c.Modality != "audio") {
+		return Request{}, errors.New("invalid provenance")
+	}
+	if c.Uncertain || c.Employee == "" || !allowed[c.Application] || (c.Access != "viewer" && c.Access != "editor") {
+		return Request{Status: "needs_clarification", SourceID: c.SourceID}, nil
+	}
+	return Request{"candidate", c.Employee, c.Application, c.Access, c.SourceID}, nil
+}
 ```
 
 The `uncertain` flag is merely a contract input in this toy example. A real system must validate material details through evidence and user correction; a model declaring itself certain is not enough. `candidate` never means approved or authorized.
@@ -117,8 +111,17 @@ Explain why a transcript can be valid text but wrong evidence, why overall word 
 - [Official image-input guidance](https://developers.openai.com/api/docs/guides/images-vision)
 - [Official file transcription guidance](https://developers.openai.com/api/docs/guides/speech-to-text)
 
-## Working directory and verification boundary
 
-Create `Stage 16/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage16/media.go](../examples/stage16/media.go); its [table/behavior tests](../examples/stage16/media_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage16
+go test -race ./stage16
+```
+
+Keep your own extension under `examples/stage16` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

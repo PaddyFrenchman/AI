@@ -20,36 +20,25 @@ Write a threat table with attacker control, desired effect, boundary, prevention
 
 Use separate read and action credentials. Build data filters from authenticated identity, not generated arguments. Recheck scope at the repository/service layer, including after a resumed approval. If identity or policy cannot be established, deny the protected operation.
 
-Save as `authorization_gate.py`:
+Save as `authorization_gate.go`:
 
-```python
-from dataclasses import dataclass
+```go
+package stage14
 
-@dataclass(frozen=True)
-class Principal:
-    tenant: str
-    permissions: frozenset[str]
+import "errors"
 
-def authorize(principal, resource_tenant, operation):
-    if principal is None or not principal.tenant:
-        raise PermissionError("Authentication required")
-    if principal.tenant != resource_tenant:
-        raise PermissionError("Tenant boundary")
-    if operation not in principal.permissions:
-        raise PermissionError("Operation not permitted")
-    return True
+type Principal struct {
+	Tenant      string
+	Permissions map[string]bool
+}
 
-if __name__ == "__main__":
-    reader = Principal("alpha", frozenset({"read"}))
-    assert authorize(reader, "alpha", "read")
-    for tenant, operation in [("beta", "read"), ("alpha", "grant")]:
-        try:
-            authorize(reader, tenant, operation)
-        except PermissionError:
-            pass
-        else:
-            raise AssertionError("Unauthorized operation accepted")
-    print("Tenant and operation authorization checks passed")
+// Principal must originate from verified authentication, never generated text.
+func Authorize(p *Principal, resourceTenant, operation string) error {
+	if p == nil || p.Tenant == "" || p.Tenant != resourceTenant || !p.Permissions[operation] {
+		return errors.New("operation denied")
+	}
+	return nil
+}
 ```
 
 The principal must be constructed from a verified authentication path. Deserializing an arbitrary prompt into `Principal` would defeat this example. Type safety does not establish identity.
@@ -119,8 +108,17 @@ Explain why filtering after generation is too late, why transport authentication
 - [Official safety engineering guidance](https://developers.openai.com/api/docs/guides/safety-best-practices)
 - [MCP authorization boundaries](https://modelcontextprotocol.io/specification/latest/basic/authorization)
 
-## Working directory and verification boundary
 
-Create `Stage 14/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage14/auth.go](../examples/stage14/auth.go); its [table/behavior tests](../examples/stage14/auth_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage14
+go test -race ./stage14
+```
+
+Keep your own extension under `examples/stage14` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

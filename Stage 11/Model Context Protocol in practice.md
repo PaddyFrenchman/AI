@@ -1,151 +1,132 @@
-# Model Context Protocol in practice
+# Model Context Protocol in Go
 
-[Course index](../README.md) | [Roadmap](../AI-Roadmap.md) | [Previous: Stage 10](../Stage%2010/Stateful%20workflows%20and%20LangGraph.md) | [Next: Stage 12](../Stage%2012/Frameworks%20and%20multi-agent%20patterns.md)
+[Course index](../README.md) | [Roadmap](../AI-Roadmap.md) | [Previous: Stage 10](../Stage%2010/Stateful%20workflows%20and%20recovery%20in%20Go.md) | [Next: Stage 12](../Stage%2012/Frameworks%20and%20multi-agent%20patterns.md)
+
 
 ## Purpose and prerequisites
 
-Stage 11 implements roadmap M11. Complete Stage 9's tool contracts and Stage 10's workflow boundaries. Allow 10-14 hours. You will expose reusable read tools through an MCP server, discover them from a separate client and integrate them with your workflow.
+Stage 11 implements roadmap M11. Complete Stages 9-10. Allow 10-14 hours. Expose typed Go read tools through the official MCP Go SDK, discover them from a separate client, and connect the result to the workflow. The pinned module and tests are in [integrations/mcp](../integrations/mcp).
 
-MCP standardizes communication between clients and capability providers. It does not replace application authorization, validate the truth of source content or make arbitrary tools safe.
+## Lesson 1 - Separate host, client, server and authority
 
-## Lesson 1 - Identify the participants and capabilities
+The host application owns the user task, the client manages a protocol session, and the server exposes capabilities. Distinguish tools (operations), resources (addressable content) and prompts (reusable prompt material). Discovery describes capabilities; it does not grant permission to execute them.
 
-The host is the application using capabilities, the client manages a protocol connection, and the server exposes capabilities. Distinguish tools, resources and prompts: a callable operation, addressable content and reusable prompt material have different purposes.
+Draw the identity path through host, MCP session, server and backend repository. Obtain tenant and actor through trusted authentication. A tool argument such as employee ID is a lookup target, not permission to read that employee. Keep read/action credentials and tools separate.
 
-Discovery provides names, descriptions and schemas. The client still needs an allowlist and policy for which capabilities may be presented to a model and invoked. A newly discovered write tool must not automatically join a read-only assistant's permissions.
+## Lesson 2 - Read the actual typed Go server
 
-Draw a request trace from user identity through host, MCP client, server and underlying repository/database. At every boundary, specify the identity used and the data/action authorization check.
+Use the module's committed `go.mod`/`go.sum` rather than fetching an unpinned library version while following the lesson. The server registers typed arguments and results with `mcp.AddTool`; local business validation still runs inside the handler.
 
-## Lesson 2 - Choose a reproducible SDK track
+```go
+package coursemcp
 
-The supplied syllabus names FastMCP. This lab deliberately uses the official Python SDK's **v1 FastMCP API**, installed with `mcp>=1.20,<2`, and then locks the resolved version. The current SDK documentation also describes a v2 migration with changed APIs. Do not mix v2 `MCPServer` examples, standalone `fastmcp` package examples and these v1 imports without an explicit migration.
+import (
+	"context"
+	"errors"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"strings"
+)
 
-Install in a stage-local environment and record the version. Read the official v1 server/client documentation for this lab; use the migration guide for a later v2 port. A version constraint is a compatibility choice, not a claim that v1 is the latest release.
+type SearchArgs struct {
+	Query string `json:"query"`
+	Limit int    `json:"limit"`
+}
+type Document struct {
+	ID   string `json:"id"`
+	Text string `json:"text"`
+}
+type SearchResult struct {
+	Documents []Document `json:"documents"`
+}
 
-## Lesson 3 - Build a local FastMCP server
-
-Save as `mcp_server.py`. These are fixed synthetic records scoped to one local lab identity. There is no multiuser authentication in this initial stdio example.
-
-```python
-from mcp.server.fastmcp import FastMCP
-
-server = FastMCP("AI course read tools")
-DOCUMENTS = [
-    {"id": "policy-1", "text": "Engineering access requires approval."},
-    {"id": "garden-1", "text": "Garden watering is scheduled weekly."},
-]
-
-@server.tool()
-def search_documents(query: str, limit: int = 3) -> list[dict[str, str]]:
-    """Search synthetic policy records; returns IDs and source text."""
-    if not query.strip() or len(query) > 200 or not 1 <= limit <= 5:
-        raise ValueError("Invalid query or result limit")
-    words = set(query.lower().split())
-    return [doc.copy() for doc in DOCUMENTS
-            if words & set(doc["text"].lower().split())][:limit]
-
-@server.tool()
-def get_access_request(request_id: str) -> dict[str, str]:
-    """Read the single synthetic access request allowed in this lab."""
-    if request_id != "request-1":
-        raise ValueError("No accessible request")
-    return {"id": request_id, "status": "pending_approval"}
-
-if __name__ == "__main__":
-    server.run(transport="stdio")
+func NewServer() *mcp.Server {
+	server := mcp.NewServer(&mcp.Implementation{Name: "course-read-tools", Version: "1.0.0"}, nil)
+	mcp.AddTool(server, &mcp.Tool{Name: "search_documents", Description: "Search synthetic policy evidence"}, func(ctx context.Context, req *mcp.CallToolRequest, args SearchArgs) (*mcp.CallToolResult, SearchResult, error) {
+		if strings.TrimSpace(args.Query) == "" || args.Limit < 1 || args.Limit > 5 {
+			return nil, SearchResult{}, errors.New("invalid search arguments")
+		}
+		result := SearchResult{Documents: []Document{}}
+		if strings.Contains(strings.ToLower(args.Query), "engineering") {
+			result.Documents = append(result.Documents, Document{"policy-1", "Engineering access requires approval."})
+		}
+		return nil, result, nil
+	})
+	type RequestArgs struct {
+		RequestID string `json:"request_id"`
+	}
+	type RequestResult struct {
+		ID     string `json:"id"`
+		Status string `json:"status"`
+	}
+	mcp.AddTool(server, &mcp.Tool{Name: "get_access_request", Description: "Read the single synthetic request"}, func(ctx context.Context, req *mcp.CallToolRequest, args RequestArgs) (*mcp.CallToolResult, RequestResult, error) {
+		if args.RequestID != "request-1" {
+			return nil, RequestResult{}, errors.New("no accessible request")
+		}
+		return nil, RequestResult{ID: args.RequestID, Status: "pending_approval"}, nil
+	})
+	return server
+}
 ```
 
-The server must keep protocol traffic on stdout and diagnostic logs on stderr. A stray `print` to stdout can corrupt a stdio session. For real tools, preserve Stage 9's argument, path, result-size and authorization checks inside the server implementation.
+These are synthetic one-identity tools. They do not implement production tenant authentication. Replace their fixture data with Stage 5's scoped repository functions, and build verified caller identity from server/session authentication rather than from model-supplied arguments. No provider key is required for the local protocol tests.
 
-## Lesson 4 - Discover and invoke from a separate client
+## Lesson 3 - Discover and invoke over a real protocol session
 
-Save beside the server as `mcp_client.py`:
+Read the [client/server tests](../integrations/mcp/server_test.go). The in-memory transport test uses actual SDK sessions, discovery and `CallTool`; the stdio test starts a separate Go helper process and repeats discovery, successful search and delivered tool-error behavior. These are real protocol interactions with synthetic business data, not model-quality tests.
 
-```python
-import asyncio
-import os
-import sys
-from pathlib import Path
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
+From the repository root:
 
-async def main():
-    params = StdioServerParameters(
-        command=sys.executable,
-        args=[str(Path(__file__).with_name("mcp_server.py"))],
-        env={"PATH": os.environ.get("PATH", ""),
-             "PYTHONPATH": os.environ.get("PYTHONPATH", "")},
-    )
-    async with stdio_client(params) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
-            discovered = await session.list_tools()
-            assert "search_documents" in {tool.name for tool in discovered.tools}
-            result = await session.call_tool("search_documents",
-                {"query": "Engineering", "limit": 2})
-            assert not result.isError
-            assert any(item.type == "text" and "policy-1" in item.text
-                       for item in result.content)
-            denied = await session.call_tool("get_access_request",
-                                             {"request_id": "unknown"})
-            assert denied.isError
-    print("Discovery, invocation and tool-error checks passed")
-
-if __name__ == "__main__":
-    asyncio.run(main())
+```bash
+cd integrations/mcp
+go test -v ./...
+go test -race ./...
+go run ./cmd/server
 ```
 
-Run `python mcp_client.py`. It starts a server process, initializes the connection, lists capabilities and invokes two tools. The child environment deliberately omits provider credentials; pass only required secrets through a deliberate server configuration when adding real integrations.
+The final command starts a stdio server awaiting an MCP host; ordinary terminal text is not a valid client. Use the tests or a documented host to drive it. Keep protocol traffic on stdout and diagnostics on stderr. The test's child process inherits a development environment for reproducibility; a deployed host should pass only the required environment/credentials to an external server.
 
-Distinguish a successfully delivered tool error from a broken connection. Both need handling, but only the latter prevents protocol exchange. Return bounded, schema-checked observations to the agent rather than blindly concatenating all server output.
+Inspect `ListTools` results, input/output schemas and call results. Distinguish a delivered tool error (`IsError`) from a transport/session error returned as a Go `error`. Validate structured results and output size before including them in model context. The current fixtures test protocol/error mechanics, not every possible source permission or content shape.
 
-## Lesson 5 - Transport and identity boundaries
+## Lesson 4 - Remote transport and authentication
 
-Stdio is useful for a local child process. A remote HTTP transport introduces network timeouts, server identity, authentication and token audience/scope questions. Use the currently supported transport/authentication flow for your chosen SDK and protocol version; do not assume a local stdio environment variable becomes a remote user identity.
+Use the official SDK's documented Streamable HTTP transport for a remote server. Verify the current SDK/protocol version and pin it. Stdio process identity and remote HTTP user identity are different security models; environment variables do not automatically become delegated remote-user credentials.
 
-For HTTP, configure identity verification at the server, reject tokens not intended for it, and map the authenticated caller to backend permissions. Avoid passing arbitrary tokens onward to unrelated services. Resource authorization still applies even after transport authentication succeeds.
+Add server-side token verification, intended audience/scope checks and backend data/action authorization. Test two tenants, an expired credential, wrong audience, missing scope and a request for another tenant's record. Discovery must not make an administrative tool usable by a read-only agent.
 
-**Lab:** expose the two synthetic tools through a documented remote transport in your chosen SDK track. Add authenticated identities for two tenants. Verify expired credentials, wrong audience, missing scope and cross-tenant record requests. Do not expose an unauthenticated development server publicly.
+Do not forward arbitrary caller tokens to unrelated services. Check the official MCP HTTP authorization specification for the flow; verify that a client/host actually supports the required mechanism instead of assuming every MCP connection handles identity identically.
 
-## Lesson 6 - Integration, retries and contracts
+## Lesson 5 - Integrate without losing errors or budgets
 
-Attach the server to Stage 10 through a small client adapter. Pin allowed tool names and validate returned fields before enriching context. Include protocol/server/tool versions in diagnostic metadata. Test how the host behaves if a tool is renamed or its output contract changes.
+Write a Go adapter from Stage 9's `Tool` interface to MCP calls. Preserve call IDs, typed arguments, context deadlines, error categories and source provenance. Keep a static allowed-capability policy when the server discovers new tools.
 
-Retry discovery and read operations only within a bounded policy. A write-capable MCP tool would need idempotency and reconciliation, just like any other remote action. The protocol does not erase distributed-system uncertainty.
+Retry only operations with appropriate semantics. A lost read observation can be retried within budget; a remote write requires idempotency and reconciliation just like Stage 10. The protocol does not eliminate uncertain execution.
 
-**Failure drill:** terminate the server during a call, return malformed tool content, exceed output limits and remove a discovered capability. The assistant must report the specific blocked capability without claiming that the business record is absent.
+Terminate the server during a call, change a result schema and return an oversized payload. Report which capability is unavailable without turning a network error into a claim that a business record does not exist.
 
-## Guided project and evidence
+## Guided project - A reusable Go tool server
 
-1. Run the separate-process stdio example and inspect discovered schemas.
-2. Replace synthetic data with the Stage 5 repository functions under server-side permissions.
-3. Keep a fixed allowlist when connecting Stage 9/10 to the server.
-4. Complete the authenticated remote-transport lab.
-5. Test malformed arguments, unauthorized identities, expired credentials, unavailable server and contract mismatch.
-6. Trace client, server and backend access with one correlation ID.
-7. Write a migration note comparing this FastMCP compatibility track with the documented v2 APIs.
+1. Run in-memory and separate-process stdio discovery/call tests.
+2. Replace synthetic tools with the scoped source/request repositories.
+3. Connect Stage 9/10 through a typed MCP adapter and fixed capability policy.
+4. Implement authenticated remote HTTP transport using the documented Go SDK APIs.
+5. Verify malformed inputs, authorization failures, unavailable server and contract mismatch.
+6. Trace host, server and backend calls with one propagated correlation ID.
+7. Record SDK/protocol versions and a contract migration strategy.
 
-Deliver server/client code, environment configuration without secrets, allowed-capability manifest, contract fixtures and failure traces. Keep local stdio success separate from remote authentication completion in your checklist.
+Deliver Go server/client code, nonsecret host configuration, capability manifest, test fixtures and redacted traces. Keep remote authentication and real backend access pending until you have executed those exercises; the included stdio/in-memory tests do not prove them.
 
 ## Assessment and completion
 
-Explain discovery versus permission, tool errors versus transport errors, and why a caller-supplied employee ID is not authorization. **Answer guide:** discovery describes capability; authorization grants a scoped operation; delivery can succeed with a tool-level failure; identity and entitlements must be checked by trusted server code.
+Explain discovery versus permission, tool errors versus transport errors and the identity boundary around a caller-supplied ID. Answer: capabilities describe operations; trusted authorization permits a scoped call; delivery can succeed while the operation fails; lookup targets never establish caller authority.
 
-- [ ] Demonstrate real client/server discovery and typed invocation.
-- [ ] Preserve permissions when a second client connects.
-- [ ] Complete remote authentication tests or record the specific pending integration.
-- [ ] Distinguish contract, tool and transport failures.
-- [ ] Document SDK track, locked version and migration implications.
+- [ ] Demonstrate discovery, typed invocation and tool errors over Go sessions.
+- [ ] Verify the separate-process stdio path.
+- [ ] Enforce backend permission scope independently of model arguments.
+- [ ] Complete authenticated remote transport and trace propagation.
+- [ ] Record locked versions, error behavior and remaining limitations.
 
 ## Primary references
 
-- [Official Python SDK v1 documentation](https://py.sdk.modelcontextprotocol.io/v1/)
-- [v1 client documentation](https://py.sdk.modelcontextprotocol.io/v1/client/)
-- [Official v1-to-v2 migration guide](https://py.sdk.modelcontextprotocol.io/migration/)
-- [MCP HTTP authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization)
-
-## Working directory and verification boundary
-
-Create `Stage 11/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
-
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+- [Official MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk)
+- [Go SDK client guide](https://github.com/modelcontextprotocol/go-sdk/blob/main/docs/client.md)
+- [MCP HTTP authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization)

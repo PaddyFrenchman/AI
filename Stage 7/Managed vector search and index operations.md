@@ -27,33 +27,60 @@ HNSW builds a graph that supports finding nearby vectors without exhaustively sc
 
 Small collections may use a full scan rather than HNSW. A fast query is not proof that the approximate index was used. Inspect collection/index state and documented planner behavior before interpreting results. Qdrant's indexing documentation describes these distinctions.
 
-## Lesson 3 - Establish the local integration contract
+## Lesson 3 - Establish a Go REST integration contract
 
-Install `qdrant-client` in a stage-local environment and lock the resolved version. Use the documented local in-memory client first to verify mapping and query shape. Save as `vector_store_lab.py`:
+The committed `Query` function constructs Qdrant's `/collections/{name}/points/query` request with an authenticated tenant filter, a candidate limit, payload inclusion and exact/HNSW search parameters. Use `net/http` so the wire format and cancellation remain visible. No native binding or secondary language is needed.
 
-```python
-from qdrant_client import QdrantClient, models
+```go
+package stage07
 
-client = QdrantClient(":memory:")
-client.create_collection("course", vectors_config=models.VectorParams(
-    size=2, distance=models.Distance.COSINE))
-client.upsert("course", points=[
-    models.PointStruct(id=1, vector=[1.0, 0.0],
-        payload={"tenant": "alpha", "chunk_id": "policy-1"}),
-    models.PointStruct(id=2, vector=[0.9, 0.1],
-        payload={"tenant": "beta", "chunk_id": "policy-2"}),
-], wait=True)
-result = client.query_points(
-    collection_name="course", query=[1.0, 0.0], limit=5,
-    query_filter=models.Filter(must=[models.FieldCondition(
-        key="tenant", match=models.MatchValue(value="alpha"))]),
-    with_payload=True,
+import (
+	"context"
+	"errors"
+	"github.com/PaddyFrenchman/AI/examples/internal/httpjson"
+	"net/http"
+	"net/url"
+	"strings"
 )
-assert [p.payload["chunk_id"] for p in result.points] == ["policy-1"]
-print("Local vector-store filter integration passed")
+
+type Hit struct {
+	ID      any     `json:"id"`
+	Score   float64 `json:"score"`
+	Payload struct {
+		Tenant  string `json:"tenant"`
+		ChunkID string `json:"chunk_id"`
+	} `json:"payload"`
+}
+
+func Query(ctx context.Context, client *http.Client, base, key, collection, authenticatedTenant string, vector []float64, exact bool) ([]Hit, error) {
+	if collection == "" || authenticatedTenant == "" || len(vector) == 0 {
+		return nil, errors.New("collection, authenticated scope and vector required")
+	}
+	body := map[string]any{"query": vector, "limit": 5, "with_payload": true, "params": map[string]any{"exact": exact, "hnsw_ef": 64},
+		"filter": map[string]any{"must": []any{map[string]any{"key": "tenant", "match": map[string]string{"value": authenticatedTenant}}}}}
+	var out struct {
+		Result struct {
+			Points []Hit `json:"points"`
+		} `json:"result"`
+	}
+	endpoint := strings.TrimRight(base, "/") + "/collections/" + url.PathEscape(collection) + "/points/query"
+	if err := httpjson.Do(ctx, client, "POST", endpoint, map[string]string{"api-key": key}, body, &out); err != nil {
+		return nil, err
+	}
+	for _, p := range out.Result.Points {
+		if p.Payload.Tenant != authenticatedTenant {
+			return nil, errors.New("store returned out-of-scope payload")
+		}
+	}
+	return out.Result.Points, nil
+}
 ```
 
-This learner-run integration uses toy vectors and local mode. It establishes neither cloud authentication nor HNSW performance. Do not present it as either. The tenant filter must be built from authenticated scope in application code, not model input.
+Run the committed `httptest` protocol test first. It checks request shape and rejects a returned cross-tenant payload as defense in depth. It does not run Qdrant, exercise HNSW or authenticate against a cloud account.
+
+Next start a documented local Qdrant service, create a collection with the actual embedding dimension/metric, and upload synthetic points with stable IDs and tenant/chunk metadata using the documented REST create/upsert operations. Call the same Go query client. Create required payload indexes before measuring filtered approximate retrieval. Record the server version and collection configuration.
+
+The trusted tenant argument must come from your application's verified identity. A model cannot select a different tenant or arbitrary endpoint for this API key. Keep generation/model keys separate from database API keys.
 
 ## Lesson 4 - Perform the managed-cloud exercise
 
@@ -82,10 +109,10 @@ Do not compare raw similarity values across unrelated embedding spaces as if the
 ## Guided project - Managed retrieval benchmark
 
 1. Reuse the exact query/corpus manifest from Stage 6.
-2. Complete local client/schema/filter integration.
+2. Complete local Go REST/schema/filter integration.
 3. Ingest into a managed collection with real embeddings and authenticated access.
 4. Record ingestion throughput, failed batches and time until indexed.
-5. Compare approximate retrieval with exact FAISS on the same eligible corpus and metric.
+5. Compare approximate retrieval with exact Go on the same eligible corpus and metric.
 6. Compute overlap with exact top-k separately from human-labeled relevance recall: they measure different things.
 7. Vary query effort and report p50/p95 latency, quality, resource configuration and cost.
 8. Perform a failed batch recovery, rebuild, model-space migration and rollback.
@@ -112,8 +139,17 @@ Explain why local mode cannot prove managed operation, why exact-top-k overlap d
 - [Qdrant indexing and query-planner considerations](https://qdrant.tech/documentation/manage-data/indexing/)
 - Use the Cloud Quickstart linked from the official quickstart for current provisioning and credential steps.
 
-## Working directory and verification boundary
 
-Create `Stage 7/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage07/vectorstore.go](../examples/stage07/vectorstore.go); its [table/behavior tests](../examples/stage07/vectorstore_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage07
+go test -race ./stage07
+```
+
+Keep your own extension under `examples/stage07` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

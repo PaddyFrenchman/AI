@@ -87,37 +87,31 @@ Use a traceability table with requirement ID, component, contract and verificati
 
 Build a small fixture tree with a working test harness and explicit `NotImplementedError` boundaries for policy ingestion, approval handling and action dispatch. Keep the trusted authentication adapter and grant API fake simple enough to inspect. Stage 4 will use a coding agent to fill one boundary at a time.
 
-Save this as `specification_checks.py` to practise deriving tests from requirements:
+Save this as `specification_checks.go` to practise deriving tests from requirements:
 
-```python
-from dataclasses import dataclass
+```go
+package stage03
 
-@dataclass(frozen=True)
-class Requirement:
-    id: str
-    component: str
-    check: str
+import (
+	"errors"
+	"strings"
+)
 
-def validate_spec(requirements):
-    ids = [r.id for r in requirements]
-    if len(ids) != len(set(ids)):
-        raise ValueError("Duplicate requirement IDs")
-    if any(not r.component.strip() or not r.check.strip() for r in requirements):
-        raise ValueError("Requirement lacks an owner or verification")
-    return True
+type Requirement struct{ ID, Component, Check string }
 
-if __name__ == "__main__":
-    assert validate_spec([
-        Requirement("AUTH-1", "grant gate", "inactive employee is denied"),
-        Requirement("EXEC-1", "dispatcher", "duplicate key grants once"),
-    ])
-    try:
-        validate_spec([Requirement("Q-1", "", "sounds good")])
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("Incomplete specification accepted")
-    print("Specification ownership checks passed")
+func Validate(items []Requirement) error {
+	seen := map[string]bool{}
+	for _, r := range items {
+		if strings.TrimSpace(r.ID) == "" || strings.TrimSpace(r.Component) == "" || strings.TrimSpace(r.Check) == "" || seen[r.ID] {
+			return errors.New("missing ownership/check or duplicate ID")
+		}
+		seen[r.ID] = true
+	}
+	if len(items) == 0 {
+		return errors.New("empty specification")
+	}
+	return nil
+}
 ```
 
 This checks specification structure only. It does not establish whether your requirement is correct or the implementation conforms. Review those questions separately.
@@ -152,8 +146,17 @@ Explain the difference between spec-driven development and design-driven develop
 - [ ] A reviewer can implement one missing handler without guessing the business rules.
 - [ ] The fixture repository is ready for Stage 4.
 
-## Working directory and verification boundary
 
-Create `Stage 3/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage03/spec.go](../examples/stage03/spec.go); its [table/behavior tests](../examples/stage03/spec_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage03
+go test -race ./stage03
+```
+
+Keep your own extension under `examples/stage03` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

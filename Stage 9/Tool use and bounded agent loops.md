@@ -1,6 +1,6 @@
 # Tool use and bounded agent loops
 
-[Course index](../README.md) | [Roadmap](../AI-Roadmap.md) | [Previous: Stage 8](../Stage%208/Advanced%20retrieval%2C%20reranking%20and%20diagnostics.md) | [Next: Stage 10](../Stage%2010/Stateful%20workflows%20and%20LangGraph.md)
+[Course index](../README.md) | [Roadmap](../AI-Roadmap.md) | [Previous: Stage 8](../Stage%208/Advanced%20retrieval%2C%20reranking%20and%20diagnostics.md) | [Next: Stage 10](../Stage%2010/Stateful%20workflows%20and%20recovery%20in%20Go.md)
 
 ## Purpose and prerequisites
 
@@ -20,68 +20,103 @@ Use three tools: `list_files`, `read_file` and `search_text`. Scope them to an i
 
 Create a provider adapter that normalizes responses into either a final answer or a tool proposal. The controller should not depend on the position of a provider output item. In the OpenAI Responses API, map function-call output items and return matching `function_call_output` observations using the provided `call_id`; preserve required returned items when continuing the conversation. Consult the official guide for the exact protocol.
 
-The following controller uses an intentionally small **local teaching protocol**, not the wire format of any provider. Save as `bounded_loop.py`:
+The following Go controller uses an intentionally small **local teaching protocol**, not any provider's wire format. The committed tests use scripted proposals to isolate the controller from model variability:
 
-```python
-import json
+```go
+package stage09
 
-def run(model, tools, task, max_turns=4, max_tool_calls=2):
-    history = [{"kind": "task", "text": task}]
-    seen = set()
-    calls = 0
-    for turn in range(max_turns):
-        proposal = model(history)
-        if proposal.get("kind") == "final":
-            if not isinstance(proposal.get("text"), str):
-                raise ValueError("Invalid final answer")
-            return proposal["text"], history
-        if proposal.get("kind") != "tool":
-            raise ValueError("Unknown proposal kind")
-        name, args, call_id = (proposal.get("name"), proposal.get("args"),
-                               proposal.get("call_id"))
-        if name not in tools or not isinstance(args, dict):
-            raise ValueError("Tool or arguments not allowed")
-        if not isinstance(call_id, str) or not call_id:
-            raise ValueError("Missing call ID")
-        if call_id in seen:
-            raise ValueError("Repeated call ID")
-        if calls >= max_tool_calls:
-            raise RuntimeError("Tool budget exhausted")
-        seen.add(call_id)
-        calls += 1
-        # Each implementation owns its argument and permission validation.
-        result = tools[name](args)
-        encoded = json.dumps(result)
-        if len(encoded.encode()) > 4000:
-            raise ValueError("Tool observation too large")
-        history.extend([proposal, {"kind": "observation",
-                                  "call_id": call_id, "result": result}])
-    raise RuntimeError("Turn budget exhausted")
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"os"
+	"strings"
+)
 
-def lookup(args):
-    if set(args) != {"id"} or not isinstance(args["id"], str):
-        raise ValueError("lookup requires one string id")
-    return {"found": args["id"] == "policy", "source_id": args["id"]}
+type Proposal struct {
+	Kind, Name, CallID, Text string
+	Args                     json.RawMessage
+}
+type Observation struct {
+	CallID string
+	Result json.RawMessage
+}
+type Model func(context.Context, []Observation) (Proposal, error)
+type Tool func(context.Context, json.RawMessage) (json.RawMessage, error)
 
-if __name__ == "__main__":
-    def model(history):
-        if len(history) == 1:
-            return {"kind": "tool", "name": "lookup", "args": {"id": "policy"},
-                    "call_id": "c1"}
-        return {"kind": "final", "text": "Located source policy"}
-    answer, trace = run(model, {"lookup": lookup}, "Find policy")
-    assert answer == "Located source policy"
-    assert trace[-1]["call_id"] == "c1"
-    print("Proposal-observation linkage passed")
+func Run(ctx context.Context, model Model, tools map[string]Tool, maxTurns, maxCalls int) (string, []Observation, error) {
+	history := []Observation{}
+	seen := map[string]bool{}
+	calls := 0
+	for turn := 0; turn < maxTurns; turn++ {
+		if err := ctx.Err(); err != nil {
+			return "", history, err
+		}
+		p, err := model(ctx, history)
+		if err != nil {
+			return "", history, err
+		}
+		if p.Kind == "final" && strings.TrimSpace(p.Text) != "" {
+			return p.Text, history, nil
+		}
+		tool, ok := tools[p.Name]
+		if p.Kind != "tool" || !ok || p.CallID == "" || seen[p.CallID] {
+			return "", history, errors.New("invalid proposal or call ID")
+		}
+		if calls >= maxCalls {
+			return "", history, errors.New("tool budget exhausted")
+		}
+		seen[p.CallID] = true
+		calls++
+		value, err := tool(ctx, p.Args)
+		if err != nil {
+			return "", history, err
+		}
+		if len(value) > 4000 || !json.Valid(value) {
+			return "", history, errors.New("invalid or oversized observation")
+		}
+		history = append(history, Observation{p.CallID, value})
+	}
+	return "", history, errors.New("turn budget exhausted")
+}
+func ReadFixture(ctx context.Context, directory, path string) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	for _, part := range strings.Split(path, "/") {
+		if strings.HasPrefix(part, ".") {
+			return nil, errors.New("hidden or traversal path denied")
+		}
+	}
+	root, err := os.OpenRoot(directory)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	file, err := root.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, 65537))
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > 65536 {
+		return nil, errors.New("file too large")
+	}
+	return data, nil
+}
 ```
 
 This proves controller mechanics with a scripted fake model. It does not prove real tool-choice quality, final-answer grounding or time/cost enforcement. Those are explicit next steps.
 
 ## Lesson 3 - Enforce filesystem boundaries
 
-Resolve the requested path against the fixture root; reject absolute paths, traversal and a resolved path outside that root. Exclude secret/credential fixtures explicitly. Bound bytes read, file count and result count. Use a static fixture directory during the lab so the resolved path cannot change while being read.
+Use Go's `os.OpenRoot` and `Root.Open` to confine reads to the fixture root, including escaping symlinks. The example also denies hidden/traversal path components. Exclude secret/credential fixtures explicitly. Bound bytes read, file count and result count. Use a static fixture directory during the lab so the resolved path cannot change while being read.
 
-Symlink checks followed by ordinary path opens can have time-of-check/time-of-use races in a mutable directory. Document that limitation; use an appropriate sandbox or safer file-descriptor-based design before reading adversarial mutable files in production.
+A check-then-open sequence over ordinary paths can race in a mutable directory; use the committed root-scoped API rather than presenting `filepath.Clean` as a security boundary. Root-scoped access still needs byte limits, secret policy and an appropriate sandbox for broader untrusted work.
 
 **Lab:** add `../outside.txt`, an absolute path, a symlink outside the root, a huge file and a fake credential filename. Verify denial in tool code even when the model insists that the file is required.
 
@@ -134,8 +169,17 @@ Explain why a valid tool name is insufficient authorization, why call IDs must b
 
 - [OpenAI function-calling guide](https://developers.openai.com/api/docs/guides/function-calling): use this for the provider wire protocol, not the simplified local protocol above.
 
-## Working directory and verification boundary
 
-Create `Stage 9/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage09/loop.go](../examples/stage09/loop.go); its [table/behavior tests](../examples/stage09/loop_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage09
+go test -race ./stage09
+```
+
+Keep your own extension under `examples/stage09` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

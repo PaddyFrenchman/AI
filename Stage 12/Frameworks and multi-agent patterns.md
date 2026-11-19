@@ -4,17 +4,17 @@
 
 ## Purpose and prerequisites
 
-Stage 12 implements roadmap M12. Complete Stages 9-11. Allow 10-14 hours. You will compare the hand-built loop with an SDK implementation, then test whether specialist agents improve a narrow task enough to justify coordination costs.
+Stage 12 implements roadmap M12. Complete Stages 9-11. Allow 10-14 hours. You will compare the hand-built loop with a Go SDK-backed implementation, then test whether specialist agents improve a narrow task enough to justify coordination costs.
 
 The goal is an evidence-based choice. A single-agent implementation that performs better is a successful outcome. Adding agents is an architectural experiment, not a completion metric.
 
 ## Lesson 1 - Preserve the same task across implementations
 
-Freeze the repository assistant's tools, permissions, evidence contract and thirty-task evaluation set. Implement a second version using the OpenAI Agents SDK, or an explicitly documented equivalent if access differs. Compare orchestration responsibility, not different task definitions or hidden tool privileges.
+Freeze the repository assistant's tools, permissions, evidence contract and thirty-task evaluation set. Implement a second version using the official OpenAI Go model SDK plus the same Go controller. Compare orchestration responsibility, not different task definitions or hidden tool privileges.
 
-Study sessions, tool wrappers, output types, handoffs, guardrails and tracing in the selected SDK's official documentation. Pin actual versions and exact model configuration. An SDK can simplify wiring, but authorization, semantic correctness and side-effect reconciliation remain application concerns.
+A model SDK is not an agent/workflow engine. Your Go controller still owns sessions, tool dispatch, handoffs, approval, limits and recovery. The official Go client replaces API serialization/transport; do not attribute orchestration guarantees to it. Pin its resolved version and keep the request/validation contract identical to the raw HTTP path.
 
-Compare one SDK-hosted tool with your local tool contract where the provider supports it. Inspect data destination, permissions, output shape and billing separately; hosted execution does not remove your application's evidence and action checks. Record a capability as unavailable rather than silently replacing it with a different operation.
+Compare one provider-hosted tool with your local tool contract where the provider supports it. Inspect data destination, permissions, output shape and billing separately; hosted execution does not remove your application's evidence and action checks. Record a capability as unavailable rather than silently replacing it with a different operation.
 
 **Exercise:** make a responsibility table showing which code moved into the SDK and which stayed in your application. Include retries, context retention, cancellation, tool validation and evidence checks. Verify behavior rather than inferring it from a feature name.
 
@@ -34,38 +34,70 @@ Do not call every nested model call a new agent. Define its goal, context, tools
 
 Pass a question, scope, budget and allowed source IDs to a specialist. Require findings, cited evidence, uncertainty and execution status back. A prose message saying "looks fine" is difficult to validate or aggregate.
 
-Save this dependency-free contract exercise as `agent_contracts.py`:
+Save this dependency-free contract exercise as `agent_contracts.go`:
 
-```python
-from dataclasses import dataclass
+```go
+package stage12
 
-@dataclass(frozen=True)
-class Finding:
-    agent: str
-    claim: str
-    source_ids: tuple[str, ...]
-    status: str
+import (
+	"context"
+	"errors"
+)
 
-def aggregate(findings, allowed):
-    accepted, unresolved = [], []
-    for item in findings:
-        if item.status not in {"supported", "uncertain", "failed"}:
-            raise ValueError("Unknown specialist status")
-        if set(item.source_ids) - set(allowed):
-            raise ValueError("Specialist cited inaccessible evidence")
-        if item.status == "supported" and item.source_ids:
-            accepted.append(item)
-        else:
-            unresolved.append(item)
-    return accepted, unresolved
+type Finding struct {
+	Agent, Claim, Status string
+	SourceIDs            []string
+}
 
-if __name__ == "__main__":
-    accepted, unresolved = aggregate([
-        Finding("reader", "A test exists", ("file-1",), "supported"),
-        Finding("reviewer", "Execution was not observed", (), "uncertain"),
-    ], {"file-1"})
-    assert len(accepted) == len(unresolved) == 1
-    print("Cross-agent scope and status checks passed")
+func Aggregate(items []Finding, allowed map[string]bool) ([]Finding, []Finding, error) {
+	accepted, unresolved := []Finding{}, []Finding{}
+	for _, item := range items {
+		if item.Status != "supported" && item.Status != "uncertain" && item.Status != "failed" {
+			return nil, nil, errors.New("invalid specialist status")
+		}
+		for _, id := range item.SourceIDs {
+			if !allowed[id] {
+				return nil, nil, errors.New("specialist exceeded source scope")
+			}
+		}
+		if item.Status == "supported" && len(item.SourceIDs) > 0 {
+			accepted = append(accepted, item)
+		} else {
+			unresolved = append(unresolved, item)
+		}
+	}
+	return accepted, unresolved, nil
+}
+
+type Specialist func(context.Context) (Finding, error)
+
+// Buffered delivery avoids stranded senders; specialists must honor cancellation.
+func Parallel(ctx context.Context, jobs []Specialist) ([]Finding, error) {
+	type result struct {
+		index   int
+		finding Finding
+		err     error
+	}
+	ch := make(chan result, len(jobs))
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	for i, job := range jobs {
+		go func(i int, job Specialist) { f, err := job(ctx); ch <- result{i, f, err} }(i, job)
+	}
+	out := make([]Finding, len(jobs))
+	for range jobs {
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case r := <-ch:
+			if r.err != nil {
+				return nil, r.err
+			}
+			out[r.index] = r.finding
+		}
+	}
+	return out, nil
+}
 ```
 
 As in Stage 1, source membership is not semantic proof. A final reviewer must verify that the passage supports the claim. Preserve disagreements rather than silently converting them into consensus.
@@ -118,10 +150,19 @@ Explain why two agents can share the same mistaken assumption, why a reviewer sh
 
 ## Primary reference
 
-- [Official OpenAI agents documentation](https://developers.openai.com/api/docs/guides/agents): follow its current Agents SDK links for the version you install; keep the original hand-built controller as your comparison baseline.
+- [Official OpenAI Go client](https://github.com/openai/openai-go): compare the committed `integrations/openai` adapter with the raw HTTP baseline; do not mistake a model client for an orchestration framework.
 
-## Working directory and verification boundary
 
-Create `Stage 12/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage12/agents.go](../examples/stage12/agents.go); its [table/behavior tests](../examples/stage12/agents_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage12
+go test -race ./stage12
+```
+
+Keep your own extension under `examples/stage12` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

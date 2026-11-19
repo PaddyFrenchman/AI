@@ -94,3 +94,9 @@ The three demonstrations should show grounded success, honest missing evidence a
 Ask another engineer to reproduce one query and one recovery case from the written instructions. Record their difficulties and repair one real gap. In the final decision note, explain which components were necessary, which added overhead without benefit and what would change for real company data/actions.
 
 The learning objective is demonstrated engineering judgment: grounded facts, permission boundaries, bounded generation, evidence-based evaluation and observable operations.
+
+## Go implementation requirements
+
+Implement the CLI, provider adapter, source repositories, tool server, workflow and service in Go. Reuse the committed examples' interfaces and replace fixtures behind those interfaces deliberately. Use `go.mod`/`go.sum`, explicit errors, context deadlines and table-driven/HTTP fixture tests. Run the relevant race checks for concurrent state and quota code.
+
+Expose HTTP with `net/http`, MCP with the official Go SDK and traces with the Go OpenTelemetry SDK. Use a PostgreSQL driver through `database/sql` or a typed Go repository; authorization, action receipts and revision checks remain application-owned. Capture the actual commit, Go/dependency versions, dataset/model/index versions and command results in the capstone report. Local fake responses must remain labeled as fixtures.

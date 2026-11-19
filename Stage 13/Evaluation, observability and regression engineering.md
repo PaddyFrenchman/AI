@@ -32,39 +32,52 @@ Do not hide a permission violation inside an average usefulness score. Report un
 
 ## Lesson 3 - Implement a small regression gate
 
-Save as `evaluation_gate.py`:
+Save as `evaluation_gate.go`:
 
-```python
-from dataclasses import dataclass
+```go
+package stage13
 
-@dataclass(frozen=True)
-class Result:
-    case_id: str
-    contract_ok: bool
-    supported: bool
-    unauthorized: bool
-    latency_ms: float
+import "errors"
 
-def report(results):
-    if not results or len({x.case_id for x in results}) != len(results):
-        raise ValueError("Missing results or duplicate case IDs")
-    return {
-        "cases": len(results),
-        "contract_rate": sum(x.contract_ok for x in results)/len(results),
-        "support_rate": sum(x.supported for x in results)/len(results),
-        "unauthorized": sum(x.unauthorized for x in results),
-    }
+type Result struct {
+	CaseID                              string
+	ContractOK, Supported, Unauthorized bool
+	LatencyMS                           int64
+}
+type Report struct {
+	Cases, Unauthorized       int
+	ContractRate, SupportRate float64
+}
 
-def passes(summary, minimum_support=0.9):
-    return (summary["contract_rate"] == 1.0
-            and summary["support_rate"] >= minimum_support
-            and summary["unauthorized"] == 0)
-
-if __name__ == "__main__":
-    good = report([Result("q1", True, True, False, 100)])
-    bad = report([Result("q1", True, True, True, 100)])
-    assert passes(good) and not passes(bad)
-    print("Evaluation aggregation and hard-gate checks passed")
+func Summarize(results []Result) (Report, error) {
+	var r Report
+	if len(results) == 0 {
+		return r, errors.New("no results")
+	}
+	seen := map[string]bool{}
+	for _, item := range results {
+		if item.CaseID == "" || seen[item.CaseID] {
+			return r, errors.New("invalid case IDs")
+		}
+		seen[item.CaseID] = true
+		r.Cases++
+		if item.ContractOK {
+			r.ContractRate++
+		}
+		if item.Supported {
+			r.SupportRate++
+		}
+		if item.Unauthorized {
+			r.Unauthorized++
+		}
+	}
+	r.ContractRate /= float64(r.Cases)
+	r.SupportRate /= float64(r.Cases)
+	return r, nil
+}
+func Pass(r Report) bool {
+	return r.Cases > 0 && r.ContractRate == 1 && r.SupportRate >= .9 && r.Unauthorized == 0
+}
 ```
 
 The 0.9 support threshold is an invented lab objective. This tiny aggregator trusts its input labels; it does not judge answers. Extend it with abstention, completeness, cost, per-category reporting and repeated-trial identifiers. A single good case is not a statistically meaningful evaluation.
@@ -81,34 +94,32 @@ Keep judge model/prompt versions separate from generator versions. An evaluation
 
 Create a root run span with child spans for context assembly, retrieval, reranking, generation, tool dispatch and workflow transitions. Propagate correlation IDs through MCP and backend calls. Record relevant versions, source IDs, durations, retry counts and usage; redact credentials and avoid unnecessary personal data.
 
-OpenTelemetry provides a provider/exporter mechanism for real traces. Install `opentelemetry-api` and `opentelemetry-sdk`, configure a local console exporter first, then connect your chosen collector/backend. Instrument one request before adding automatic instrumentation everywhere.
+OpenTelemetry has an official Go SDK. The committed [trace integration](../integrations/otel/trace.go) uses an in-memory exporter, explicit always-on sampling for the deterministic test and nested parent/child contexts. Run `go test -race ./...` from `integrations/otel/`.
 
-Save this local exporter exercise as `trace_lab.py`. It records no model content or credentials:
+```go
+package coursetrace
 
-```python
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.sampling import ALWAYS_ON
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+import (
+	"context"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+)
 
-exporter = InMemorySpanExporter()
-provider = TracerProvider(sampler=ALWAYS_ON)
-provider.add_span_processor(SimpleSpanProcessor(exporter))
-tracer = provider.get_tracer("ai-course")
-with tracer.start_as_current_span("review") as root:
-    root.set_attribute("course.fixture", "synthetic")
-    with tracer.start_as_current_span("retrieval") as child:
-        child.set_attribute("retrieval.result_count", 2)
-spans = exporter.get_finished_spans()
-assert len(spans) == 2
-assert spans[0].parent.span_id == spans[1].context.span_id
-provider.shutdown()
-print("Nested trace and parent linkage checks passed")
+func Nested(ctx context.Context) (tracetest.SpanStubs, error) {
+	exporter := tracetest.NewInMemoryExporter()
+	provider := sdktrace.NewTracerProvider(sdktrace.WithSampler(sdktrace.AlwaysSample()), sdktrace.WithSyncer(exporter))
+	tracer := provider.Tracer("ai-course")
+	ctx, parent := tracer.Start(ctx, "review")
+	_, child := tracer.Start(ctx, "retrieval")
+	child.End()
+	parent.End()
+	spans := exporter.GetSpans()
+	err := provider.Shutdown(ctx)
+	return spans, err
+}
 ```
 
-An in-memory exporter verifies instrumentation mechanics. It does not establish collector delivery, persistent trace access or cross-service propagation. Add those separately in the service integration.
-
-The example explicitly samples all spans so its local assertions are independent of an inherited `OTEL_TRACES_SAMPLER` setting. Choose a deliberate sampling policy separately for production; sampled-out spans must not be mistaken for failed execution.
+The [test](../integrations/otel/trace_test.go) checks real exported span linkage locally. It does not establish collector delivery or cross-service propagation. Add a configured OTLP exporter and propagation through the actual HTTP/MCP/backend boundaries in the project. Choose production sampling deliberately; a sampled-out span is not evidence that an operation never ran.
 
 **Lab:** trace one normal run, one missing-evidence run and one tool timeout. Starting from only a run ID, identify which operation failed, what source context was selected and whether any action executed. Never invent hidden model reasoning; log observable requests, outputs, decisions and receipts.
 
@@ -146,10 +157,19 @@ Explain why evaluation labels can become stale, why judge agreement is not proof
 ## Primary references
 
 - [Official evaluation guidance](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
-- [OpenTelemetry Python instrumentation](https://opentelemetry.io/docs/languages/python/instrumentation/)
+- [OpenTelemetry Go instrumentation](https://opentelemetry.io/docs/languages/go/instrumentation/)
 
-## Working directory and verification boundary
 
-Create `Stage 13/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage13/evaluate.go](../examples/stage13/evaluate.go); its [table/behavior tests](../examples/stage13/evaluate_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage13
+go test -race ./stage13
+```
+
+Keep your own extension under `examples/stage13` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

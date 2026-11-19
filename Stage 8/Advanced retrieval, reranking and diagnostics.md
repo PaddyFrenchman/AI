@@ -32,33 +32,70 @@ Do not add raw BM25 and cosine scores without a justified calibration method. Th
 
 ## Lesson 3 - Implement reciprocal rank fusion
 
-For each unique document in each ranked list, add `1 / (c + rank)`. Use one-based ranks and a positive smoothing constant `c`. The conventional choice is a starting point, not a relevance guarantee. Here is an independent arithmetic exercise, saved as `rank_fusion.py`:
+For each unique document in each ranked list, add `1 / (c + rank)`. Use one-based ranks and a positive smoothing constant `c`. The conventional choice is a starting point, not a relevance guarantee. Here is an independent arithmetic exercise, saved as `rank_fusion.go`:
 
-```python
-def rrf(rankings, c=60):
-    if c <= 0:
-        raise ValueError("c must be positive")
-    scores = {}
-    for ranking in rankings:
-        seen = set()
-        for rank, id in enumerate(ranking, 1):
-            if id in seen:
-                continue
-            seen.add(id)
-            scores[id] = scores.get(id, 0.0) + 1.0/(c+rank)
-    return sorted(scores.items(), key=lambda x: (-x[1], x[0]))
+```go
+package stage08
 
-def recall_at_k(ranking, relevant, k):
-    if not relevant:
-        return None  # Unanswerable cases need a separate abstention metric.
-    return len(set(ranking[:k]) & set(relevant))/len(set(relevant))
+import (
+	"errors"
+	"sort"
+)
 
-if __name__ == "__main__":
-    fused = rrf([["a", "b"], ["b", "c"]])
-    assert fused[0][0] == "b"
-    assert recall_at_k(["x", "b"], {"a", "b"}, 2) == 0.5
-    assert recall_at_k([], set(), 3) is None
-    print("Fusion and recall arithmetic checks passed")
+type Score struct {
+	ID    string
+	Value float64
+}
+
+func RRF(rankings [][]string, c float64) ([]Score, error) {
+	if c <= 0 {
+		return nil, errors.New("positive smoothing constant required")
+	}
+	scores := map[string]float64{}
+	for _, list := range rankings {
+		seen := map[string]bool{}
+		for i, id := range list {
+			if seen[id] {
+				continue
+			}
+			seen[id] = true
+			scores[id] += 1 / (c + float64(i+1))
+		}
+	}
+	out := []Score{}
+	for id, value := range scores {
+		out = append(out, Score{id, value})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Value == out[j].Value {
+			return out[i].ID < out[j].ID
+		}
+		return out[i].Value > out[j].Value
+	})
+	return out, nil
+}
+func Recall(ranking []string, relevant map[string]bool, k int) *float64 {
+	total := 0
+	for _, yes := range relevant {
+		if yes {
+			total++
+		}
+	}
+	if total == 0 {
+		return nil
+	}
+	found := map[string]bool{}
+	for i, id := range ranking {
+		if i >= k {
+			break
+		}
+		if relevant[id] {
+			found[id] = true
+		}
+	}
+	v := float64(len(found)) / float64(total)
+	return &v
+}
 ```
 
 Deduplicate properly in your actual retriever. If the same passage has multiple representations, decide whether fusion operates on chunk IDs or parent-document IDs. Evaluate that choice rather than accidentally counting duplicates as independent evidence.
@@ -123,8 +160,17 @@ Explain rank fusion, query drift, reranker truncation and why permission filteri
 - [Qdrant hybrid query architecture](https://qdrant.tech/documentation/search/hybrid-queries/)
 - [Sentence Transformers retrieval and reranking overview](https://sbert.net/docs/quickstart.html)
 
-## Working directory and verification boundary
 
-Create `Stage 8/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage08/fusion.go](../examples/stage08/fusion.go); its [table/behavior tests](../examples/stage08/fusion_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage08
+go test -race ./stage08
+```
+
+Keep your own extension under `examples/stage08` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.

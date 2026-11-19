@@ -38,75 +38,134 @@ Cosine similarity compares directions; dot product also depends on magnitudes un
 
 Exact search compares a query with all candidate vectors: work grows roughly with candidate count times dimensions, and float32 vector storage alone uses about `4 * N * d` bytes. Metadata, index overhead and runtime memory add to that.
 
-Save as `exact_search.py` for an offline arithmetic baseline:
+Save as `exact_search.go` for an offline arithmetic baseline:
 
-```python
-import math
+```go
+package stage06
 
-def unit(vector):
-    if not vector or not all(math.isfinite(x) for x in vector):
-        raise ValueError("Invalid vector")
-    norm = math.sqrt(sum(x*x for x in vector))
-    if norm == 0:
-        raise ValueError("Zero vector")
-    return [x/norm for x in vector]
+import (
+	"context"
+	"errors"
+	"github.com/PaddyFrenchman/AI/examples/internal/httpjson"
+	"math"
+	"net/http"
+	"sort"
+)
 
-def search(query, records, k):
-    if k < 1:
-        raise ValueError("k must be positive")
-    q = unit(query)
-    scored = []
-    for id, vector in records:
-        if len(vector) != len(q):
-            raise ValueError("Dimension mismatch")
-        score = sum(a*b for a, b in zip(q, unit(vector)))
-        scored.append((id, score))
-    return sorted(scored, key=lambda x: (-x[1], x[0]))[:k]
+type Record struct {
+	ID     string
+	Vector []float64
+}
+type Hit struct {
+	ID    string
+	Score float64
+}
 
-if __name__ == "__main__":
-    result = search([1, 0], [("policy", [2, 0]), ("other", [0, 1])], 2)
-    assert result[0][0] == "policy" and result[0][1] == 1.0
-    try:
-        search([1, 0], [("bad", [1])], 1)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("Dimension mismatch accepted")
-    print("Exact-search arithmetic checks passed")
+func Unit(v []float64) ([]float64, error) {
+	sum := 0.0
+	for _, x := range v {
+		if math.IsNaN(x) || math.IsInf(x, 0) {
+			return nil, errors.New("nonfinite vector")
+		}
+		sum += x * x
+	}
+	if sum == 0 || math.IsInf(sum, 0) {
+		return nil, errors.New("zero or overflowing norm")
+	}
+	out := make([]float64, len(v))
+	for i, x := range v {
+		out[i] = x / math.Sqrt(sum)
+	}
+	return out, nil
+}
+func Search(query []float64, records []Record, k int) ([]Hit, error) {
+	if k < 1 {
+		return nil, errors.New("positive k required")
+	}
+	q, err := Unit(query)
+	if err != nil {
+		return nil, err
+	}
+	hits := []Hit{}
+	seen := map[string]bool{}
+	for _, r := range records {
+		if r.ID == "" || seen[r.ID] || len(r.Vector) != len(q) {
+			return nil, errors.New("ID or dimension mismatch")
+		}
+		seen[r.ID] = true
+		v, err := Unit(r.Vector)
+		if err != nil {
+			return nil, err
+		}
+		score := 0.0
+		for i := range q {
+			score += q[i] * v[i]
+		}
+		hits = append(hits, Hit{r.ID, score})
+	}
+	sort.Slice(hits, func(i, j int) bool {
+		if hits[i].Score == hits[j].Score {
+			return hits[i].ID < hits[j].ID
+		}
+		return hits[i].Score > hits[j].Score
+	})
+	if len(hits) > k {
+		hits = hits[:k]
+	}
+	return hits, nil
+}
+
+// Embed uses a documented embeddings endpoint; a supplied URL is trusted config.
+func Embed(ctx context.Context, client *http.Client, url, key, model string, input []string) ([][]float64, error) {
+	if len(input) == 0 || model == "" || key == "" {
+		return nil, errors.New("model, key and input required")
+	}
+	var response struct {
+		Data []struct {
+			Index     int       `json:"index"`
+			Embedding []float64 `json:"embedding"`
+		} `json:"data"`
+	}
+	err := httpjson.Do(ctx, client, "POST", url, map[string]string{"Authorization": "Bearer " + key}, map[string]any{"model": model, "input": input, "encoding_format": "float"}, &response)
+	if err != nil {
+		return nil, err
+	}
+	if len(response.Data) != len(input) {
+		return nil, errors.New("embedding count mismatch")
+	}
+	out := make([][]float64, len(input))
+	dimension := 0
+	for _, row := range response.Data {
+		if row.Index < 0 || row.Index >= len(out) || out[row.Index] != nil {
+			return nil, errors.New("invalid embedding index")
+		}
+		if dimension == 0 {
+			dimension = len(row.Embedding)
+		}
+		if len(row.Embedding) != dimension {
+			return nil, errors.New("dimension mismatch")
+		}
+		v, err := Unit(row.Embedding)
+		if err != nil {
+			return nil, err
+		}
+		out[row.Index] = v
+	}
+	return out, nil
+}
 ```
 
 These two-dimensional vectors demonstrate mechanics, not learned semantic retrieval.
 
-## Lesson 4 - Use a real embedding model and FAISS
+## Lesson 4 - Obtain real embeddings from Go
 
-Create a stage-local environment and install `numpy`, `faiss-cpu` and `sentence-transformers`; lock the resolved versions. Select a documented embedding model from Hugging Face, inspect its license, maximum input length and required query/document prefixes, and pin its repository revision. A model download is an external operation; the local arithmetic lab does not require it.
+The committed package includes an `Embed` client using `net/http`, context cancellation and the documented embeddings JSON protocol. It validates response count, unique indices, vector dimensions and finite nonzero values, then restores input order before normalization. Its `httptest` fixture deliberately returns rows out of order.
 
-The following integration example expects `EMBED_MODEL` containing that chosen model ID and `EMBED_REVISION` containing its verified repository revision. Save as `faiss_lab.py`. It is a learner-run integration, not an already measured experiment.
+For a live exercise, use a supported embedding model and a trusted endpoint such as the documented `/v1/embeddings` API. Keep its API key in runtime configuration. Record exact model/version, dimension, preprocessing and corpus hash alongside the index; do not assume an alias pins model behavior permanently.
 
-```python
-import os
-import faiss
-import numpy as np
-from sentence_transformers import SentenceTransformer
+You can also call a separately hosted open-source embedding model through a documented HTTP contract. The Go course does not require installing a model-training ecosystem or binding a native vector library. Validate that service's query/document preprocessing and normalization independently. Raw vectors from incompatible spaces cannot be mixed just because their dimensions match.
 
-texts = ["Engineering access requires manager approval.",
-         "The garden watering schedule is weekly."]
-model = SentenceTransformer(os.environ["EMBED_MODEL"],
-                            revision=os.environ["EMBED_REVISION"], device="cpu")
-vectors = model.encode_document(texts, normalize_embeddings=True)
-vectors = np.ascontiguousarray(vectors, dtype="float32")
-query = model.encode_query(["Who approves engineering access?"],
-                           normalize_embeddings=True)
-query = np.ascontiguousarray(query, dtype="float32")
-index = faiss.IndexFlatIP(vectors.shape[1])
-index.add(vectors)
-scores, positions = index.search(query, 2)
-for score, position in zip(scores[0], positions[0]):
-    if position >= 0:
-        print(float(score), texts[position])
-```
-
-Keep an explicit position-to-chunk-ID mapping alongside the index. Do not confuse a FAISS row number with a stable document identifier. Verify expected retrieval empirically; no universal similarity score proves relevance.
+Use `Search` for the exact kNN baseline, then compare it with the managed HNSW store in Stage 7. This preserves the syllabus's retrieval mathematics and open-source-service option without making a language-specific FAISS binding a prerequisite. A toy two-dimensional test is not evidence of semantic retrieval quality.
 
 ## Lesson 5 - Assemble evidence and generate citations
 
@@ -120,7 +179,7 @@ For permissions, filtering after generation is too late. Stage 7 will implement 
 
 1. Create the ten-document corpus with source metadata and revisions.
 2. Implement parse/validate/chunk/embed/index steps with a manifest and failure status.
-3. Build a keyword baseline and exact FAISS retrieval.
+3. Build a keyword baseline and exact Go retrieval.
 4. Label twenty questions with relevant source passages, including paraphrases, exact IDs, conflicts and no-answer cases.
 5. Compare all five chunking approaches and top-k values such as 1, 3 and 5.
 6. Tune a similarity threshold on development cases; measure on held-out cases.
@@ -139,20 +198,28 @@ Explain normalized inner product versus cosine, the effect of increasing overlap
 
 - [ ] Build a traceable ingestion pipeline and surface parsing failures.
 - [ ] Compare keyword and real embedding retrieval on twenty labeled questions.
-- [ ] Implement exact FAISS search and explain its cost.
+- [ ] Implement exact Go search and explain its cost.
 - [ ] Compare chunking, top-k, overlap and threshold choices fairly.
 - [ ] Demonstrate missing, conflicting, updated and deleted-source behavior.
 - [ ] Produce supported citations without leaking inaccessible sources.
 
 ## Primary references
 
-- [FAISS getting started](https://github.com/facebookresearch/faiss/wiki/Getting-started)
-- [FAISS metrics and normalization](https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances)
-- [Sentence Transformers quickstart](https://sbert.net/docs/quickstart.html)
-- [Embedding API and model configuration](https://www.sbert.net/docs/package_reference/sentence_transformer/model.html)
+- [Go math primitives](https://pkg.go.dev/math)
+- [Official embeddings API](https://developers.openai.com/api/reference/resources/embeddings/methods/create)
+- [Qdrant query/index documentation](https://qdrant.tech/documentation/quickstart/)
 
-## Working directory and verification boundary
 
-Create `Stage 6/lab/` for your implementation, fixtures and a stage-local Python environment. Save each runnable block using the filename named above and execute it from that directory. Install only the dependencies required by that lab and record the resolved versions. Follow the [course index](../README.md) for environment, evidence and progression conventions.
+## Go lab: source, tests and extension
 
-The [authoring validation report](../VALIDATION.md) distinguishes examples executed during preparation from syntax checks and learner-run integrations. Its results are not evidence that you have completed this stage. Leave checklist items pending until your own artifacts demonstrate them.
+The complete implementation is [examples/stage06/search.go](../examples/stage06/search.go); its [table/behavior tests](../examples/stage06/search_test.go) are committed alongside it. Do not combine separate package files into one pasted program. From the repository root run:
+
+```bash
+cd examples
+go test -v ./stage06
+go test -race ./stage06
+```
+
+Keep your own extension under `examples/stage06` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
+
+The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.
