@@ -84,3 +84,12 @@ The current course snapshot was scanned across all 90 resulting text files, incl
 Documentation validation resolved 264 relative links and anchors across 35 Markdown documents before this validation note was appended. Code fences were balanced. All 47 existing executable fenced blocks matched the baseline, and no source, module, fixture or executable configuration file changed. No compiler/test rerun was needed for this documentation-only update.
 
 The practical section specifies learner implementation assignments and acceptance evidence. It does not add a finished banking simulator, operations agent, load driver or cancellation endpoint. Cancellation is explicitly a proposed extension; the bank's incomplete PostgreSQL/Kafka pipeline and telemetry integrations remain separate implementation work. No live model, banking mutation, fault injection, infrastructure deployment or paid benchmark was executed during this curriculum revision.
+
+
+## Detailed cancellation lesson and Go model — 21 November 2026
+
+Expanded Practical example Chapter 04 into an implementation lesson with explicit state/outcome policy, synchronous HTTP and receipt contracts, canonical idempotency identity, standalone PostgreSQL teaching schema, transaction/lock order, uniqueness-race rollback, outbox/inbox handler changes, investigation dispatch fencing, AI diagnosis, migration compatibility and real integration test procedures.
+
+Added examples/bankingcancel with a transactional in-memory model and behavior tests. Using **Go 1.26.0 on linux/amd64**, the targeted package passed normal tests, race-detector tests and go vet. Statement coverage was **95.0%**. Tests cover state outcomes, receipt replay after a lost response, payload/key conflicts, current authorization/revocation, both cancellation/posting winner orders, concurrent starts/duplicates, rollback and invalid input/state. Source was formatted with gofmt.
+
+These are targeted checks for the new package, not a rerun of every existing course/integration module. The package's mutex and copy-on-commit state do not prove database row locking, process durability, accounting balance invariants or broker behavior. The SQL teaching schema and PostgreSQL/Kafka integration plan were reviewed but not executed; no banking-repository endpoint, schema migration or deployment was changed.

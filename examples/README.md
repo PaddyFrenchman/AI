@@ -29,3 +29,16 @@ go run ./cmd/server
 ```
 
 This listens on port 8080 and injects a deterministic fake summarizer. It does not call a model. Replace that service through the typed interface in the Stage 17 project; keep real credentials out of the repository.
+
+
+## Simple Banking cancellation model
+
+The [bankingcancel package](bankingcancel/cancel.go) and its [behavior tests](bankingcancel/cancel_test.go) implement the teaching model for the [detailed cancellation lesson](../Practical%20example/04-asynchronous-state-and-cancellation.md).
+
+```bash
+go test -v ./bankingcancel
+go test -race ./bankingcancel
+go vet ./bankingcancel
+```
+
+It demonstrates cancellation/posting serialization, immutable idempotent receipts, current permission checks, rollback and duplicate handling. It uses copy-on-commit memory state and a global mutex; it does not implement durable PostgreSQL transactions, real journal balances, HTTP identity or Kafka. The lesson specifies those adapters and their integration tests separately.

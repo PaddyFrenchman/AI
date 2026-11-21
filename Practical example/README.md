@@ -14,7 +14,7 @@ The [full specification](https://github.com/PaddyFrenchman/simplebanking/blob/ma
 
 Start with a deterministic Go banking simulator and synthetic telemetry. Then replace simulator adapters with actual services as the banking pipeline is implemented. Record the exact banking commit used. Never report a simulated recovery as a real Kafka/PostgreSQL test.
 
-Cancellation is a **proposed course extension**, not an existing banking capability. Specify and implement its transaction rules before exposing it through any tool. The course repository adds instructions here; it does not silently alter the banking repository.
+The [cancellation implementation lesson](04-asynchronous-state-and-cancellation.md) provides the chosen state policy, HTTP/idempotency contract, SQL teaching schema, transaction steps, handler changes, a runnable Go model and race/rollback tests, AI incident diagnosis and a real PostgreSQL/Kafka verification plan. Cancellation remains an extension to build in the bank; the course supplies detailed implementation material without silently changing the banking repository.
 
 ## Chapters and deliverables
 
@@ -46,6 +46,6 @@ Create your implementation under a new Go module in this section's `lab/`, with 
 
 ## Completion standard
 
-Deliver a grounded assistant, continuous monitoring loop, incident lifecycle, durable workflows, cancellation extension design/tests, MCP tools, fault-injection suite, dashboards, usage ledger, cost report and runbook. Include actual simulator results and, separately, real Kafka/PostgreSQL integration evidence. The [release gate](../PRODUCTION-AI-COMPETENCIES.md) applies to this application.
+Deliver a grounded assistant, continuous monitoring loop, incident lifecycle, durable workflows, cancellation implementation and race/recovery evidence, MCP tools, fault-injection suite, dashboards, usage ledger, cost report and runbook. Include actual simulator results and, separately, real Kafka/PostgreSQL integration evidence. The [release gate](../PRODUCTION-AI-COMPETENCIES.md) applies to this application.
 
 Begin with one agent. The specialist comparison is required learning work; adopt several agents in the deployed design only when quality, cost, latency or permission isolation justify them.
