@@ -73,3 +73,14 @@ The old Stage 10 graph-framework filename is removed and all references point to
 - A full capstone application, real repository issue review, production telemetry backend or mock interview.
 
 These remain learner-run exercises with their own completion criteria. Local HTTP responses, fixture data and synthetic execution receipts must remain labeled as such. Authoring checks do not count as the learner completing a stage.
+
+
+## Simple Banking practical curriculum review — 21 November 2026
+
+Reviewed repository snapshot `c9933f517567d8ca38b84195093506fe7581d0bd` and the current Simple Banking full specification. Added a dedicated Practical example section with an overview and eight chapters, connected all 18 stages to it, renamed the supporting implementation-review guide and updated the roadmap, competency assessment, token/cost exercises and portfolio path.
+
+The current course snapshot was scanned across all 90 resulting text files, including filenames, and uses Simple Banking for the dedicated practical application. Removed project-specific course references are not retained in a replacement file or compatibility stub. Git history is unchanged.
+
+Documentation validation resolved 264 relative links and anchors across 35 Markdown documents before this validation note was appended. Code fences were balanced. All 47 existing executable fenced blocks matched the baseline, and no source, module, fixture or executable configuration file changed. No compiler/test rerun was needed for this documentation-only update.
+
+The practical section specifies learner implementation assignments and acceptance evidence. It does not add a finished banking simulator, operations agent, load driver or cancellation endpoint. Cancellation is explicitly a proposed extension; the bank's incomplete PostgreSQL/Kafka pipeline and telemetry integrations remain separate implementation work. No live model, banking mutation, fault injection, infrastructure deployment or paid benchmark was executed during this curriculum revision.

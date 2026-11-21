@@ -55,7 +55,7 @@ The five technical requirements in the supplied AI Engineer Course image are exp
 | MCP architecture and tool integration | 11, with 5, 9-10, 14 | Host/client/server architecture, typed discovery/calls, authenticated scope, error handling and backend integration |
 | AI systems at production scale | 7, 10, 13-15, 17 | Declared service objectives, multi-replica load/failure evidence, shared quotas and recovery/runbooks |
 
-Token consumption and cost are explicit requirements too: Stage 15 adds a Go usage ledger, per-report/model comparisons, a Futura-style worst-case workload exercise, budget alerts/enforcement and provider billing reconciliation. Stages 1, 12, 13 and 17 introduce accounting and evaluate it under orchestration and load.
+Token consumption and cost are explicit requirements too: Stage 15 adds a Go usage ledger, per-operation/model comparisons, a Simple Banking worst-case monitoring/incident workload exercise, budget alerts/enforcement and provider billing reconciliation. Stages 1, 12, 13 and 17 introduce accounting and evaluate it under orchestration and load.
 
 LangGraph and CrewAI are included as architecture comparison topics in Stage 12. Required implementations, labs and assessments use Go. Prompting and coding assistants remain useful supporting skills; course completion requires demonstrated system behavior. The image's career claims and company logos are not prerequisites, endorsements or verified job-market findings.
 
@@ -72,12 +72,18 @@ Modules are intentionally separate. Running only the core tests does not test th
 
 The Go SDK is an API client, not an agent framework. You own orchestration, authorization, durable job state, idempotency, recovery, evaluation and budget limits. Stage 10 implements typed Go transitions; Stage 11 uses the official Go MCP SDK. [GO-MIGRATION.md](GO-MIGRATION.md) explains how the original syllabus's named libraries map to this Go learning path.
 
-## Capstones
+## Practical example
 
-- [Operational company brain](Capstones/Operational%20company%20brain.md): grounded company knowledge plus a permission-aware access workflow, evaluated and deployed. Allow 32-52 hours beyond the stage labs, including the integrated production assessment.
-- [Futura or e-UBL21 implementation reviewer](Capstones/Futura%20or%20e-UBL21%20reviewer.md): read-only issue/code/test/integration review with evidence and uncertainty. Allow 16-24 hours beyond the relevant labs.
+The required [Practical example — Simple Banking](Practical%20example/README.md) applies the entire Go learning path to one project. Its eight chapters cover grounded banking knowledge, MCP tools, asynchronous evidence, strong idempotency, cancellation races, continuous AI monitoring, failure detection, specialist investigation, controlled recovery, evaluations and token costs.
 
-Plan roughly 228-322 hours for the courses and both capstones, excluding optional extensions or major troubleshooting. Advance when you can demonstrate the completion criteria. Keep blocked integrations marked with their concrete reason rather than inventing measurements.
+Start with synthetic data and a Go simulator, then connect actual banking services as they are implemented. Allow 48-72 hours beyond stage labs; missing banking-backend implementation and substantial troubleshooting require separate time.
+
+## Supporting capstones
+
+- [Operational company brain](Capstones/Operational%20company%20brain.md): optional generic extension for a second business workflow. Allow 32-52 additional hours if undertaken separately.
+- [Simple Banking implementation reviewer](Capstones/Simple%20Banking%20reviewer.md): supporting read-only issue/code/test/integration exercise. Its 16-24-hour scope can be reused within the practical section instead of counted twice.
+
+Plan roughly 230-330 hours for the stage courses and required Simple Banking practical work, excluding the optional generic capstone, missing banking-backend implementation and major troubleshooting. Advance when you can demonstrate the completion criteria. Keep blocked integrations marked with their concrete reason rather than inventing measurements.
 
 ## Study method and implementation layout
 

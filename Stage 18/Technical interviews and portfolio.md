@@ -10,7 +10,7 @@ Use your backend engineering experience as the foundation. The useful story is w
 
 ## Lesson 1 - Build a five-minute architecture explanation
 
-Use the company access workflow as your main example. Spend roughly one minute on the user problem and success condition, one on system boundaries, one on the evidence/model/action flow, one on failures and controls, and one on results and limitations.
+Use the Simple Banking AI operations workflow as your main example. Spend roughly one minute on the user problem and success condition, one on system boundaries, one on the evidence/model/action flow, one on failures and controls, and one on results and limitations.
 
 Start with a concrete request: an active employee asks for viewer access to an application. Explain where employee facts and policy come from, how a recommendation is grounded, who may approve, how the action is executed and what proves completion.
 
@@ -83,8 +83,8 @@ Score each dimension from 0 to 2: missing, partial or clear/evidenced. Do not tr
 
 ## Guided project - Portfolio release candidate
 
-1. Complete the linked company capstone guide through its evidence gates.
-2. Apply the reusable components to the Futura/e-UBL21 reviewer capstone.
+1. Complete the linked Simple Banking practical example through its evidence gates.
+2. Use the Simple Banking implementation reviewer to verify code/test/integration claims.
 3. Write the portfolio README and architecture narrative.
 4. Select three redacted traces and reproducible demo commands.
 5. Prepare twelve technical answers with artifact references.
@@ -113,7 +113,7 @@ Give an unfamiliar reviewer the quickstart and one question. Can they reproduce 
 - [ ] Conduct a mock interview and act on one verified weakness.
 - [ ] Mark unfinished labs explicitly rather than implying full completion.
 
-Continue with the capstone guides linked from the repository's course index. They combine the stages into deployed, evaluated applications.
+Complete the Simple Banking practical section linked from the course index. The generic company capstone remains an optional additional application.
 
 
 ## Go lab: source, tests and extension
@@ -129,3 +129,8 @@ go test -race ./stage18
 Keep your own extension under `examples/stage18` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
 
 The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.
+
+
+## Practical example — Simple Banking
+
+Demonstrate a detected failure, evidence-backed diagnosis, controlled recovery, verification and measured cost. Follow [practical chapter 08](../Practical%20example/08-deployment-and-acceptance.md). Keep synthetic, specified and actual integrated behavior distinct; record the banking revision and observed results.

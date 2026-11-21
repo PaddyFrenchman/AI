@@ -153,3 +153,8 @@ go test -race ./stage07
 Keep your own extension under `examples/stage07` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
 
 The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.
+
+
+## Practical example — Simple Banking
+
+Benchmark the bank runbook index and demonstrate filtered rebuild/cutover recovery. Follow [practical chapter 02](../Practical%20example/02-grounded-banking-knowledge.md). Keep synthetic, specified and actual integrated behavior distinct; record the banking revision and observed results.

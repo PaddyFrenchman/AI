@@ -34,3 +34,8 @@ This is a conceptual syllabus adaptation, not a claim that those earlier librari
 - Replaced the prior validation report, including its malformed leading-plus formatting, with actual Go check results and remaining limits.
 
 See [README.md](README.md) for the course path and [VALIDATION.md](VALIDATION.md) for what was actually verified.
+
+
+## Practical application
+
+The dedicated [Practical example](Practical%20example/README.md) uses Simple Banking only. All monitoring controllers, incident tools, MCP adapters, workflow/cancellation logic, evaluation harnesses and load drivers are Go implementation assignments. Existing runnable stage examples remain unchanged. The bank's currently specified cancellation extension and unimplemented backend integrations must not be reported as existing functionality.

@@ -20,7 +20,7 @@ Required source code, orchestration, clients, load drivers and evaluation comman
 
 ## Integrated assessment: one Go system, five outcomes
 
-Use the [operational company brain](Capstones/Operational%20company%20brain.md) as the common application. Reuse the stage labs and datasets. Add 8-12 hours beyond its original 24-40 hours for the shared production assessment, for a capstone total of 32-52 hours. This makes the overall course estimate approximately 228-322 hours including both capstones, excluding optional work and substantial troubleshooting.
+Use [Practical example — Simple Banking](Practical%20example/README.md) as the required common application. Reuse the stage labs and datasets. Its 48-72-hour allowance includes the load/failure assessment and supporting repository review; do not add those again. The optional company-brain capstone is a separate generic extension. Missing banking-backend construction and substantial troubleshooting require separate time.
 
 1. **Freeze the candidate.** Record code commit, model/prompt/tool versions, source corpus/index manifest, dependencies, infrastructure and evaluation dataset. Declare quality, security, latency, capacity and cost gates before tuning.
 2. **Prove RAG behavior.** Run grounded, conflicting-source, no-evidence and revoked-access tasks. Show provenance, honest abstention, freshness/deletion behavior and recoverable ingestion/index migration.
@@ -32,7 +32,11 @@ Use the [operational company brain](Capstones/Operational%20company%20brain.md) 
 
 ## Token and cost requirement
 
-Stage 1 introduces token accounting; Stage 12 measures coordination overhead; Stage 13 supplies quality/latency/cost gates and telemetry; Stage 15 requires a Go usage ledger, versioned rate cards, per-report costs, budget enforcement, alerts and provider reconciliation. Complete its Futura-style report workload exercise, including typical/worst-case generation, cached parent reuse, retries and cost per accepted-quality result. Stage 17 verifies shared quotas under load.
+Stage 1 introduces token accounting; Stage 12 measures coordination overhead; Stage 13 supplies quality/latency/cost gates and telemetry; Stage 15 requires a Go usage ledger, versioned rate cards, per-operation/incident costs, budget enforcement, alerts and provider reconciliation. Complete its Simple Banking operations workload exercise, including typical/worst-case monitoring, incident coalescing/reuse, retries and cost per accepted diagnosis. Stage 17 verifies shared quotas under load.
+
+## Asynchronous banking requirement
+
+Complete the practical section's event deduplication, out-of-order/stale observations, durable investigations, cancellation/posting races and uncertain-action reconciliation. AI must proactively detect and investigate failures, update incidents as evidence changes and verify controlled recovery. Ledger correctness and deterministic alerting remain available without AI. Treat the cancellation lifecycle as a proposed extension until bank contracts and handlers implement it.
 
 ## Evidence checklist
 
@@ -41,7 +45,7 @@ Stage 1 introduces token accounting; Stage 12 measures coordination overhead; St
 - [ ] MCP architecture, actual session/backend evidence and authenticated denial/error cases.
 - [ ] Evaluation dataset/rubric, guardrail matrix, redacted traces/metrics and a complete feedback-loop incident.
 - [ ] Workload/objectives, Go load driver, multi-replica measurements, shared quotas and restart/rollback evidence.
-- [ ] Per-attempt/report token and cost ledger, rate-card tests, Futura-style workload comparison, alert/budget enforcement and billing reconciliation.
+- [ ] Per-attempt/incident token and cost ledger, rate-card tests, Simple Banking operations workload comparison, alert/budget enforcement and billing reconciliation.
 - [ ] Exact versions/commands, raw outputs and a runbook allowing another engineer to reproduce the conclusion.
 
 A heading, passing fixture or screenshot alone cannot complete a competency. Mark work not started, in progress, demonstrated, blocked or failed, with evidence. Local fake models prove controller behavior, not semantic model quality or provider capacity. Never invent a live/cloud result to fill a missing integration.

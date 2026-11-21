@@ -138,3 +138,8 @@ Explain discovery versus permission, tool errors versus transport errors and the
 - [Official MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk)
 - [Go SDK client guide](https://github.com/modelcontextprotocol/go-sdk/blob/main/docs/client.md)
 - [MCP HTTP authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization)
+
+
+## Practical example — Simple Banking
+
+Expose authenticated banking read tools through the official Go MCP SDK. Follow [practical chapter 03](../Practical%20example/03-tools-and-mcp.md). Keep synthetic, specified and actual integrated behavior distinct; record the banking revision and observed results.

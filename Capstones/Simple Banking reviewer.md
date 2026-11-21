@@ -1,10 +1,10 @@
-# Capstone: a Futura or e-UBL21 implementation reviewer
+# Capstone: a Simple Banking implementation reviewer
 
 [Course index](../README.md) | [Roadmap](../AI-Roadmap.md)
 
 ## Purpose and scope
 
-Apply the course components to Patrick's existing engineering workflow: checking whether an issue is actually implemented and integrated. Allow 16-24 hours beyond the relevant stage labs. Start with a synthetic or explicitly selected repository snapshot, then add authorized read-only GitHub access.
+Apply the course components to Simple Banking: checking whether an issue is actually implemented and integrated. Allow 16-24 hours beyond the relevant stage labs. Start with a synthetic or explicitly selected repository snapshot, then add authorized read-only GitHub access.
 
 Given an issue number and a branch/commit, the reviewer retrieves acceptance criteria, inspects relevant code/tests, runs permitted checks in an isolated workspace and produces an evidence table. It must distinguish code presence, tested behavior, branch integration and issue/PR state.
 
@@ -25,6 +25,8 @@ Output: reviewed commit, acceptance-criterion evidence, status, uncertainty, che
 | Is issue/PR closed or merged? | Current service metadata | Old conversation summary |
 
 A merged PR and a closed issue are distinct facts. Squash/rebase merges also mean that feature-branch commit ancestry alone may be insufficient; compare authoritative merge metadata and target content/patch behavior where needed.
+
+Use the bank's specification as target requirements and its checked source/tests as implementation evidence. For the proposed cancellation extension, verify transaction rules and all handler updates rather than assuming a named endpoint makes cancellation safe.
 
 ## 2. Build fixtures with known outcomes
 
@@ -71,7 +73,7 @@ Evaluate defect precision, missed defects, evidence support, correct uncertainty
 
 Deliver a CLI, README, threat model, tool/command policy, thirty-case evaluation set, cost/latency report and three redacted traces: supported implementation, missing evidence and tool failure.
 
-Demonstrate one genuine fixture defect, one avoided false positive and one correct distinction between implementation and merge state. If you use a live Futura/e-UBL21 issue, identify the exact repository/ref and authoritative data read; do not invent a current issue result for the demo.
+Demonstrate one genuine fixture defect, one avoided false positive and one correct distinction between implementation and merge state. If you use a live Simple Banking issue, identify the exact repository/ref and authoritative data read; do not invent a current issue result for the demo.
 
 The final report should be useful even when incomplete: say what was checked, what evidence supports the conclusion and what remains unverified. Preserve the read-only boundary throughout the baseline application.
 
@@ -85,7 +87,7 @@ The final report should be useful even when incomplete: say what was checked, wh
 - [ ] Catch a genuine defect and avoid a known false positive.
 - [ ] Produce thirty-case results and three reproducible traces.
 
-This capstone complements the company-brain project. It deliberately does not replace the governed business-action workflow, because its baseline performs no external writes.
+This supporting exercise is part of [Practical example — Simple Banking](../Practical%20example/README.md). It verifies implementation claims for outbox/inbox processing, economic idempotency, cancellation races, telemetry and AI operations. It complements the runtime investigation and controlled-recovery workflow; its own baseline performs no external writes.
 
 ## Go implementation requirements
 

@@ -125,7 +125,7 @@ Build a usage ledger and a pricing evaluator in Go. The existing in-memory budge
 
 ### Per-attempt accounting contract
 
-Record report/job ID, run ID, attempt ID, provider request ID when available, provider/model, pricing version/effective date, prompt/configuration version, operation, timestamps, outcome and usage source. Capture input/output tokens and supported breakdowns such as cached input and reasoning. Missing breakdowns remain unknown. Keep individual attempt IDs distinct even when the business report has one idempotency key.
+Record incident/job ID, run ID, attempt ID, provider request ID when available, provider/model, pricing version/effective date, prompt/configuration version, operation, timestamps, outcome and usage source. Capture input/output tokens and supported breakdowns such as cached input and reasoning. Missing breakdowns remain unknown. Keep individual attempt IDs distinct even when the business investigation has one idempotency key.
 
 For an explicitly hypothetical rate card priced per million tokens:
 
@@ -144,23 +144,23 @@ Apply this formula only when the selected provider's usage and pricing semantics
 
 Implement table-driven Go tests for the EUR 0.0125 fixture, invalid cached > input counts, missing usage, changed rate cards, duplicate settlement, retry attempts and a timeout with unknown usage. Aggregate every attempt, including invalid answers, evaluator calls, failed calls with reported usage and retries. A business failure does not imply zero spend; nor does every rejected HTTP request necessarily incur a token charge.
 
-### Evaluation experiment and Futura report exercise
+### Evaluation experiment and Simple Banking operations exercise
 
-Compare at least two permitted models/configurations on the same frozen cases with repeated trials. Record quality, latency, tokens and estimated cost per attempt, per generated report and per accepted-quality report. Include retrieval embeddings, reranking/judge calls and specialist fan-out where applicable. Display unknown-cost cases separately so incomplete accounting cannot make a candidate appear cheaper.
+Compare at least two permitted models/configurations on the same frozen cases with repeated trials. Record quality, latency, tokens and estimated cost per attempt, per incident report and per accepted-quality report. Include retrieval embeddings, reranking/judge calls and specialist fan-out where applicable. Display unknown-cost cases separately so incomplete accounting cannot make a candidate appear cheaper.
 
-For a Futura-style workload, label annual, monthly, weekly, daily and focused reports separately. Trace parent-report reuse versus new generation, record cache hits separately from provider prompt-cache usage, and attribute shared parent costs once in aggregate accounting. State any amortization method used for per-report comparisons.
+For a Simple Banking workload, label scheduled monitoring windows, incident triage, tool-guided investigation, specialist review, recovery verification and postmortems separately. Trace incident/result reuse versus new generation, record application cache hits separately from provider prompt-cache usage, and attribute shared detection-window costs once in aggregate accounting. State any amortization method used for per-incident comparisons.
 
-Estimate typical and worst-case daily/monthly spend when a user requests every permitted report and focus, including retries and cache misses. Read actual configured report availability, idempotency and regeneration rules before choosing counts. Model new-user onboarding separately from repeat use. Compare total cost, quality and margin assumptions under subscription and credit scenarios without claiming a pricing recommendation from invented usage.
+Estimate typical and worst-case daily/monthly spend for continuous supervision, including quiet healthy periods, an incident burst, redelivered observations, retries, specialist fan-out and cache misses. Derive counts from monitoring intervals, transfer volume, incident deduplication, follow-up policy and actual regeneration rules. Compare a model call per transfer with rule-triggered and periodic-window AI investigation, then measure cost per useful diagnosis and per 1,000 transfers. Keep deterministic bank processing available when the AI budget is exhausted. Complete the [Simple Banking cost experiment](../Practical%20example/07-evaluation-tokens-and-costs.md).
 
 ### Monitoring, alerts and enforcement
 
-Export token/cost counters by bounded dimensions such as model, operation/report type and outcome; keep user/job/request IDs in access-controlled ledger/traces rather than metric labels. Provide per-report and authorized per-user drill-down through the ledger. Show daily/monthly spend, forecast-to-budget, retry overhead, cache savings, unknown reservations and cost per accepted result.
+Export token/cost counters by bounded dimensions such as model, operation/incident type and outcome; keep user/job/request IDs in access-controlled ledger/traces rather than metric labels. Provide per-incident and authorized per-user drill-down through the ledger. Show daily/monthly spend, forecast-to-budget, retry overhead, cache savings, unknown reservations and cost per accepted result.
 
-Test a synthetic cost spike, increasing tokens per report, excessive retries and a nearing-budget condition. Trigger alerts using declared thresholds; enforce hard run/user/shared budgets before dispatch with transactional reservations. Show the distinction between an alert that notifies and a limit that blocks admission.
+Test a synthetic cost spike, increasing tokens per incident, excessive retries and a nearing-budget condition. Trigger alerts using declared thresholds; enforce hard run/user/shared budgets before dispatch with transactional reservations. Show the distinction between an alert that notifies and a limit that blocks admission.
 
 Reconcile ledger totals with provider usage/billing records available to the account, matching request IDs where supported or documented time/model aggregates otherwise. Explain currency, tax, delayed reporting, credits and other differences. Mark estimates, provider-reported usage, reconciled totals and unknown amounts distinctly. Keep conservative holds for uncertain charges until a documented reconciliation decision; do not fabricate zero spend.
 
-**Completion evidence:** Go ledger/evaluator source and behavior tests, versioned rate-card fixture, per-report comparison table, normal/worst-case workload model, dashboard or exported time series, triggered alert, enforced budget denial and a reconciliation report. Live model/billing access remains a separately recorded integration boundary.
+**Completion evidence:** Go ledger/evaluator source and behavior tests, versioned rate-card fixture, per-incident comparison table, normal/worst-case workload model, dashboard or exported time series, triggered alert, enforced budget denial and a reconciliation report. Live model/billing access remains a separately recorded integration boundary.
 
 ## Assessment and completion
 
@@ -188,3 +188,8 @@ go test -race ./stage15
 Keep your own extension under `examples/stage15` or a separate Go module in this stage's `lab/` directory. Use typed interfaces, `context.Context`, explicit errors and `testing`/`httptest` where appropriate. Record `go version`, the exact revision, configuration, fixtures and actual test results. Run `gofmt`, `go vet` and relevant tests before comparing behavior.
 
 The small checked example demonstrates the mechanism stated in the lesson. Complete the guided integration and assessment separately; passing a local fixture is not evidence of live model quality, managed infrastructure or deployed recovery. See [VALIDATION.md](../VALIDATION.md) for the actual verification boundary.
+
+
+## Practical example — Simple Banking
+
+Measure continuous monitoring/incident tokens and costs, shared budgets, alerts and billing reconciliation. Follow [practical chapter 07](../Practical%20example/07-evaluation-tokens-and-costs.md). Keep synthetic, specified and actual integrated behavior distinct; record the banking revision and observed results.

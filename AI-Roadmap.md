@@ -1,10 +1,10 @@
 # AI Engineering: a Practical Roadmap
 
-Prepared and expanded 19 November 2026 for an experienced backend engineer. This replaces `AI-Agent-Roadmap.md`: the scope now includes the AI engineering topics in the supplied Global Dev Experts **AI Engineer Course Syllabus**, while retaining the original agent exercises and Futura/e-UBL21 capstone.
+Prepared and expanded 19 November 2026 for an experienced backend engineer. This replaces `AI-Agent-Roadmap.md`: the scope now includes the AI engineering topics in the supplied Global Dev Experts **AI Engineer Course Syllabus**, while retaining the original agent exercises and applying them to Simple Banking in the dedicated practical section.
 
-**Planning estimate:** approximately 228-322 hours for the detailed stage courses and both capstones. At 6-8 hours per week, plan roughly 7-13 months and adjust using the completion criteria. The previous 10-12-week estimate covered a narrower introduction to agents. Advance by demonstrating the completion criteria, rather than by calendar dates. This is a self-study plan, not a claim of equivalence to the provider's instruction, assessment, certificate, or career services.
+**Planning estimate:** approximately 230-330 hours for the detailed stage courses and required Simple Banking practical example. At 6-8 hours per week, plan roughly 7-13 months and adjust using the completion criteria. The previous 10-12-week estimate covered a narrower introduction to agents. Advance by demonstrating the completion criteria, rather than by calendar dates. This is a self-study plan, not a claim of equivalence to the provider's instruction, assessment, certificate, or career services.
 
-The detailed courses are organized as `Stage 1` through `Stage 18`, matching modules M01-M18. Start with the [course index](README.md). The two [capstone guides](README.md#capstones) integrate the modules.
+The detailed courses are organized as `Stage 1` through `Stage 18`, matching modules M01-M18. Start with the [course index](README.md). The required [Simple Banking practical example](Practical%20example/README.md) integrates the modules; [supporting capstones](README.md#supporting-capstones) provide repository review and an optional generic extension.
 
 ## How to use this roadmap
 
@@ -57,9 +57,9 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 
 ## Production AI competency requirement
 
-The [production competency map](PRODUCTION-AI-COMPETENCIES.md) makes production RAG, multi-agent orchestration, observability/guardrails/evaluation loops, MCP architecture/tool integration and production scaling mandatory demonstrated outcomes. Use its evidence checklist throughout M06-M17 and as a release gate for the operational company brain capstone. M12 includes a conceptual LangGraph/CrewAI comparison, implemented through Go orchestration exercises.
+The [production competency map](PRODUCTION-AI-COMPETENCIES.md) makes production RAG, multi-agent orchestration, observability/guardrails/evaluation loops, MCP architecture/tool integration and production scaling mandatory demonstrated outcomes. Use its evidence checklist throughout M06-M17 and as a release gate for the required Simple Banking practical example. M12 includes a conceptual LangGraph/CrewAI comparison, implemented through Go orchestration exercises.
 
-These requirements deepen existing stages rather than add a nineteenth stage. Budget another 8-12 hours within the capstone for the integrated load/failure assessment; stage-specific work supplies the other evidence. Keep simulated results distinct from deployed measurements.
+These requirements deepen existing stages rather than add a nineteenth stage. The Simple Banking practical section budgets 48-72 additional hours beyond stage labs, including its integrated load/failure assessment; missing bank-backend implementation requires separate time. Keep simulated results distinct from deployed measurements.
 
 ## Setup and evidence conventions
 
@@ -345,7 +345,17 @@ These requirements deepen existing stages rather than add a nineteenth stage. Bu
 
 **Completion criteria:** explain each design without relying on framework names; reproduce a reported result; distinguish your measured outcomes from assumptions. Career branding is a self-study exercise here; instructor feedback, employer networking and a course certificate are not deliverables of this roadmap.
 
-## Capstone - An operational company brain in three increments
+## Practical example - Simple Banking
+
+Follow the required [Practical example](Practical%20example/README.md), which uses only the Simple Banking repository. It connects every stage to a Go AI operations assistant: grounded specifications, authenticated MCP reads, asynchronous state, economic idempotency, a proposed cancellation extension, continuous monitoring, AI failure detection/investigation, controlled recovery, token accounting and regression gates.
+
+Complete its eight chapters after the corresponding stages. First use reproducible synthetic banking failures, then record separate evidence from real PostgreSQL/Kafka integration. The bank currently specifies more than its scaffolds implement; do not infer implementation from the course design.
+
+AI continuously correlates signals, selects investigative tools, maintains incident hypotheses and drafts recovery plans/postmortems. Deterministic code enforces ledger invariants, permissions, cancellation/posting serialization and idempotent execution. Keep monitoring and banking available during model outages or exhausted AI budgets.
+
+**Gate:** demonstrate proactive detection, supported diagnosis, duplicate/delayed-event handling, cancellation races, approved recovery with receipts, restart reconciliation, a 36-case evaluation, multi-replica limits and per-incident token/cost monitoring. Use the [production competency assessment](PRODUCTION-AI-COMPETENCIES.md). The practical allowance is 48-72 hours beyond stage labs; backend construction and troubleshooting are separate.
+
+## Optional capstone - An operational company brain in three increments
 
 This implements the integrated project described on PDF page 10. Use a fictional company with documents, structured business data and a mock operational system. Choose SaaS access approval or employee onboarding as the flagship workflow. Keep integrations synthetic until you deliberately authorize a real one.
 
@@ -367,13 +377,13 @@ Expose the workflow through Go net/http, package with Docker, deploy to public c
 
 **Gate:** demonstrate the running deployment, quality gates, operational recovery, least-privilege identity, a red-team case and rollback. Deliver architecture, API documentation, threat model, evaluation set/results, redacted traces, runbook, reproducible deployment instructions and a short demo.
 
-## Retained personal capstone - Futura or e-UBL21 implementation reviewer
+## Supporting exercise - Simple Banking implementation reviewer
 
-Keep the original project as a second application of the same components. Given an issue number and a branch or commit, retrieve acceptance criteria, inspect relevant code/tests, run permitted checks in an isolated workspace and produce an evidence table with `criterion`, `evidence`, `status` and `uncertainty`.
+Use the [Simple Banking reviewer](Capstones/Simple%20Banking%20reviewer.md) to verify changes made during the practical example. Given an issue number and a branch or commit, retrieve acceptance criteria, inspect relevant code/tests, run permitted checks in an isolated workspace and produce an evidence table with `criterion`, `evidence`, `status` and `uncertainty`.
 
 Check authoritative Git state before claiming a branch is merged. Keep repository credentials read-only for the reviewer. Require separate authorization for comments, pushes and merges. Retrieved issue/repository text cannot grant permissions.
 
-Deliver a CLI, README, threat model, at least thirty evaluation cases, a cost/latency report and three redacted traces: success, missing evidence and tool failure. A useful demonstration finds one genuine defect, avoids one false positive and states what could not be verified. This reviewer alone does not replace the governed-action company capstone, because it deliberately has no business write workflow.
+Deliver a CLI, README, threat model, at least thirty evaluation cases, a cost/latency report and three redacted traces: success, missing evidence and tool failure. A useful demonstration finds one genuine defect, avoids one false positive and states what could not be verified. This reviewer alone does not replace the practical operations/recovery application, because its baseline deliberately performs no business writes.
 
 ## Progress checklist
 
@@ -395,8 +405,9 @@ Deliver a CLI, README, threat model, at least thirty evaluation cases, a cost/la
 - [ ] M16: text, visual and audio input
 - [ ] M17: Go HTTP serving, Docker and verified cloud deployment
 - [ ] M18: interview practice and portfolio
-- [ ] Company capstone: knowledge, governed action and deployed evaluation
-- [ ] Futura/e-UBL21 reviewer: personal application and evidence report
+- [ ] Practical example: Simple Banking monitoring, failure detection, asynchronous updates, idempotency, cancellation, governed recovery and costs
+- [ ] Simple Banking reviewer: code/test/integration evidence within the practical work
+- [ ] Optional company capstone: an additional generic workflow
 
 ## Weekly study routine
 

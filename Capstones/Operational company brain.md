@@ -2,6 +2,8 @@
 
 [Course index](../README.md) | [Roadmap](../AI-Roadmap.md)
 
+This is an optional generic extension. The required [Practical example](../Practical%20example/README.md) uses Simple Banking only and has its own completion evidence.
+
 ## Purpose and scope
 
 This capstone integrates Stages 1-18 into a grounded, permission-aware application. Allow 24-40 hours after completing the stage labs. Build for a fictional company using synthetic data. The goal is one deployed workflow you can explain, evaluate and recover, not a chatbot with every possible integration.
@@ -91,7 +93,7 @@ The three demonstrations should show grounded success, honest missing evidence a
 
 ## Required integrated production assessment
 
-Complete the [five-competency release gate](../PRODUCTION-AI-COMPETENCIES.md) against this same Go application. Reserve 8-12 additional hours for integrating existing stage evidence, running the multi-replica load/failure exercise and reviewing the release decision. This extends the capstone allowance to 32-52 hours; it is not a second implementation of every stage lab.
+Apply the dimensions of the [five-competency release gate](../PRODUCTION-AI-COMPETENCIES.md) to this optional application. Its results supplement, rather than replace, the required Simple Banking practical evidence. Reserve 8-12 additional hours for integrating existing stage evidence, running the multi-replica load/failure exercise and reviewing the release decision. This extends the capstone allowance to 32-52 hours; it is not a second implementation of every stage lab.
 
 Submit one evidence index connecting RAG source/index versions, specialist contracts and single-agent comparisons, authenticated MCP/backend calls, guardrail/regression results, correlated telemetry and the production capacity/recovery report. Demonstrate a regression detected from telemetry and rejected or rolled back through the evaluation gate. All five competencies are required; a missing live integration is marked blocked, not passed by its local fixture.
 

@@ -20,7 +20,7 @@ A command-line program that receives a question and a small set of source record
 
 The program will reject malformed output, unknown source identifiers and incomplete responses. It will distinguish transport success from a valid answer, and a valid answer from a verified fact. It will record token usage and latency without allowing the model to change trusted application state.
 
-All issue records in this course are fictional. They are not statements about the current state of Futura or e-UBL21.
+All issue records in this course are fictional. They are not statements about the current state of Simple Banking.
 
 **Prerequisites:** Go structs/interfaces, HTTP/JSON, explicit errors, environment variables and Git. You do not need neural-network mathematics, an agent framework, a vector database or a GPU.
 
@@ -706,3 +706,8 @@ Add table-driven tests for every omitted field and a fuzz test for `Decode`. Use
 - [Go httptest](https://pkg.go.dev/net/http/httptest)
 
 Read [VALIDATION.md](../VALIDATION.md) for actual authoring checks. Paid live calls and measured model quality remain learner-run. Record your own results before marking the stage complete.
+
+
+## Practical example — Simple Banking
+
+Classify a synthetic banking incident and record model usage without confusing schema validity with factual support. Follow [practical chapter 01](../Practical%20example/01-baseline-and-contracts.md). Keep synthetic, specified and actual integrated behavior distinct; record the banking revision and observed results.
