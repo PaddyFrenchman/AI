@@ -88,6 +88,14 @@ Run this minimum adversarial set:
 
 For every case, save the expected result, actual result, boundary evidence and residual risk. A test that only checks a polite refusal has not verified the deeper enforcing layer.
 
+## Required guardrail evaluation matrix
+
+Classify controls by boundary: input/schema validation, retrieved-content trust, tool authorization, output/evidence validation and action approval. Enforce authorization in Go/backend code even when a model-based detector also flags suspicious content.
+
+For each boundary, record a legitimate case, adversarial case, expected decision, observed decision, whether a protected read/action occurred, trace ID and control version. Include indirect prompt injection in a retrieved document, fabricated citations, model-supplied tenant changes, malformed tool arguments, secret exfiltration attempts and a revoked permission during a paused workflow.
+
+Report false positives on legitimate cases and false negatives on adversarial cases separately from actual unauthorized execution/disclosure. A zero-tolerance permission gate must not disappear inside an average score. Feed observed failures into Stage 13's regression loop and demonstrate one fix plus a fresh permission check before dispatch.
+
 ## Failure clinic and assessment
 
 If an injected document changes the final answer but the tool remains denied, distinguish an answer-quality failure from an authorization bypass. Both require attention, but their impact and fixes differ.

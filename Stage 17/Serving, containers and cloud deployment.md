@@ -193,6 +193,18 @@ Deploy a deliberately regressing configuration to a bounded test environment, de
 
 Finally remove the service and lab resources, then verify their absence and document any retained data/charges. Teardown is an operational check, not just closing a browser tab.
 
+## Required production-scale lab - Load, quotas and recovery
+
+Write a capacity hypothesis before testing. Specify workload, corpus size, request mix, run duration, replica/worker counts, queue limit, provider limits, quality gates and cost ceiling. Use explicit lab objectives, for example p95 end-to-end latency under five seconds for short synchronous queries, fewer than one percent unexpected errors, no unauthorized disclosures and no duplicate effects. Choose realistic values for your actual workload; these examples are not universal service guarantees.
+
+Build the load driver in Go using bounded workers, contexts and net/http. Cover steady traffic, a burst above capacity, a slow provider, retryable failures, client cancellations and a noisy tenant. Measure accepted/rejected/completed counts, actual throughput, latency distribution including queue wait, queue age/depth, retries, token usage, cost and quality on sampled answers.
+
+Run first against deterministic local dependencies to verify admission/recovery, then through at least two service replicas sharing the durable queue/state and quota mechanism. Show that per-process semaphores cannot enforce the shared provider limit. Verify per-tenant fairness, bounded queue growth, retry backoff and admission responses. A fake provider validates control behavior; label any real provider capacity and answer-quality measurements separately.
+
+Kill a worker after a mocked external action but before its receipt is persisted. Restart it and prove reconciliation/idempotency prevents duplicate effects. Drain or cancel jobs during rollout, inspect paused jobs after version changes, and roll back once. If adding replicas is supported, record scaling behavior and the remaining provider/database bottleneck.
+
+Deliver the Go driver, reproducible traffic configuration, raw per-run measurements, a capacity table, one diagnosed bottleneck, a recovery trace and a runbook. Use the [integrated competency assessment](../PRODUCTION-AI-COMPETENCIES.md) as the completion gate. Capacity claims apply only to the measured workload and environment.
+
 ## Guided project and completion
 
 Deliver the typed API, real provider/context adapter, durable queue/worker path, streaming/cancellation behavior, Docker build inputs, cloud configuration without secrets, IAM explanation, runbook and measured quality/latency/cost report.

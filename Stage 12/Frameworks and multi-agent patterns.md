@@ -124,6 +124,20 @@ Use the same thirty cases, corpus revision, permission fixtures and scoring rubr
 
 Report supported task completion, incorrect claims, unauthorized attempts/executes, tool counts, latency distribution, spend, implementation complexity and failure diagnostics. A larger solution must earn its maintenance and coordination costs through measured benefits or necessary permission separation.
 
+## Required architecture comparison - LangGraph and CrewAI
+
+Explain the designs named in the supplied syllabus without requiring their runtimes. Use the official [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview) and [CrewAI introduction](https://docs.crewai.com/en/introduction) as reading references. Record the documentation revision/date used and verify any claimed capability there. The entries below are comparison questions, not API equivalence claims.
+
+| Comparison lens | Questions to answer | Required Go exercise |
+|---|---|---|
+| LangGraph-style graph/state orchestration | Who owns state, chooses edges, checkpoints, resumes and handles approval? | Draw nodes/edges, then implement explicit Stage 10 transitions and persisted state |
+| CrewAI-style role/task orchestration | Who assigns work, scopes tools, orders dependent tasks and combines findings? | Define role/task contracts, a supervisor and independent bounded specialists |
+| Cross-cutting guarantees | Where are retries, identity, budgets, side effects and recovery enforced? | Trace each guarantee to application code and demonstrate one failure per boundary |
+
+Write a short decision record comparing a deterministic Go workflow, a single Go agent and a Go specialist system. Include when each is appropriate, required infrastructure, failure modes and measured coordination cost. No LangGraph or CrewAI package installation or non-Go executable example is required. Conceptual comparison does not establish hands-on proficiency in either framework.
+
+Extend the guided project with a crash between specialist completion and aggregation. Persist task/run IDs and completed findings, resume without silently duplicating an external action, and preserve unresolved disagreements. The small in-memory parallel example alone does not satisfy this recovery requirement.
+
 ## Guided project - A framework and specialist comparison
 
 1. Freeze the Stage 9 custom-loop baseline.

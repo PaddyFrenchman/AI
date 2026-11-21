@@ -115,6 +115,14 @@ Terminate the server during a call, change a result schema and return an oversiz
 
 Deliver Go server/client code, nonsecret host configuration, capability manifest, test fixtures and redacted traces. Keep remote authentication and real backend access pending until you have executed those exercises; the included stdio/in-memory tests do not prove them.
 
+## Required architecture and backend integration review
+
+Draw the actual host → client → server → backend trust boundaries and mark where identity, tool schemas, deadlines and audit IDs are established. Explain tools, resources and prompts separately from the model provider's tool-call format. Record the protocol/SDK versions used and the negotiated capabilities; do not assume discovery grants permission.
+
+Connect one discovered Go MCP tool to the authenticated, tenant-scoped Stage 5 repository interface. Trace a complete model proposal → validated dispatch → MCP call → scoped backend read → typed result → final evidence path. Include remote authentication failure, tool-level failure, timeout and revoked access. Verify each is distinguishable from a successful empty business result. Keep transport credentials separate from backend authorization.
+
+Use the local SDK/stdio tests as the starting point. Authenticated remote transport and actual host/backend integration require separate recorded evidence, including rejection of one out-of-scope request before any protected content reaches model context.
+
 ## Assessment and completion
 
 Explain discovery versus permission, tool errors versus transport errors and the identity boundary around a caller-supplied ID. Answer: capabilities describe operations; trusted authorization permits a scoped call; delivery can succeed while the operation fails; lookup targets never establish caller authority.

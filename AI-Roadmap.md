@@ -2,7 +2,7 @@
 
 Prepared and expanded 19 November 2026 for an experienced backend engineer. This replaces `AI-Agent-Roadmap.md`: the scope now includes the AI engineering topics in the supplied Global Dev Experts **AI Engineer Course Syllabus**, while retaining the original agent exercises and Futura/e-UBL21 capstone.
 
-**Planning estimate:** approximately 220-310 hours for the detailed stage courses and both capstones. At 6-8 hours per week, plan roughly 7-12 months and adjust using the completion criteria. The previous 10-12-week estimate covered a narrower introduction to agents. Advance by demonstrating the completion criteria, rather than by calendar dates. This is a self-study plan, not a claim of equivalence to the provider's instruction, assessment, certificate, or career services.
+**Planning estimate:** approximately 228-322 hours for the detailed stage courses and both capstones. At 6-8 hours per week, plan roughly 7-13 months and adjust using the completion criteria. The previous 10-12-week estimate covered a narrower introduction to agents. Advance by demonstrating the completion criteria, rather than by calendar dates. This is a self-study plan, not a claim of equivalence to the provider's instruction, assessment, certificate, or career services.
 
 The detailed courses are organized as `Stage 1` through `Stage 18`, matching modules M01-M18. Start with the [course index](README.md). The two [capstone guides](README.md#capstones) integrate the modules.
 
@@ -54,6 +54,12 @@ Source: `GDE_AI_Engineer_Syllabus.pdf`, supplied by Patrick; PDF pages below cou
 | AI Engineering Technical Interview Preparation | 18 | Missing | M18: architecture, debugging, trade-offs, recorded explanations and portfolio |
 
 **Source inconsistency:** page 11 labels one row "Structured Outputs and Validation", but its bullets describe RAG, embeddings, vector databases, kNN, named retrieval libraries/services, and document Q&A. This roadmap covers both the heading's natural subject in M01 and every listed retrieval subject in M06-M08.
+
+## Production AI competency requirement
+
+The [production competency map](PRODUCTION-AI-COMPETENCIES.md) makes production RAG, multi-agent orchestration, observability/guardrails/evaluation loops, MCP architecture/tool integration and production scaling mandatory demonstrated outcomes. Use its evidence checklist throughout M06-M17 and as a release gate for the operational company brain capstone. M12 includes a conceptual LangGraph/CrewAI comparison, implemented through Go orchestration exercises.
+
+These requirements deepen existing stages rather than add a nineteenth stage. Budget another 8-12 hours within the capstone for the integrated load/failure assessment; stage-specific work supplies the other evidence. Keep simulated results distinct from deployed measurements.
 
 ## Setup and evidence conventions
 

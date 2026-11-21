@@ -144,6 +144,19 @@ When a gate fails, retain the previous working prompt/model/retrieval configurat
 
 Deliver the harness, dataset, rubric, judge calibration, before/after report and three complete example traces. Include limitations: dataset coverage, judge disagreement, run variance and any live integration not exercised.
 
+## Required closed-loop operations exercise
+
+Connect the regression harness to the deployed capstone:
+
+1. Start from a redacted run ID and find the retrieval, model, MCP/tool and workflow spans, including error, retry and version information.
+2. Track request rate, error rate, queue wait, p50/p95 latency, input/output usage and estimated cost per completed task. Include failed/retried calls and report provider-reported usage separately from estimates.
+3. Trigger an alert for a declared service-objective breach or quality regression using synthetic traffic. Save the condition, observation window and actual alert evidence.
+4. Turn the diagnosed failure into a versioned regression case; add a deterministic check or calibrated human/judge rubric as appropriate.
+5. Compare the proposed fix with the frozen baseline, run the held-out suite, release to a bounded test deployment and verify behavior.
+6. Inject a deliberately bad candidate and show the gate prevents promotion or triggers rollback. Record the final deployed version.
+
+Keep trace retention/redaction, metric dimensions and access controls explicit. Do not put raw prompts, secrets or high-cardinality user/run IDs into metric labels. This completes the observe → diagnose → evaluate → release/rollback loop; a dashboard or isolated scoring function is only one part.
+
 ## Assessment and completion
 
 Explain why evaluation labels can become stale, why judge agreement is not proof, why averages can hide dangerous failures, and what a trace can establish without accessing hidden reasoning. **Answer guide:** references depend on source/version; judges also err; category/hard-gate reporting preserves critical failures; traces establish observable operations and evidence lineage.

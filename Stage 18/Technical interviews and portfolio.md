@@ -94,6 +94,12 @@ Score each dimension from 0 to 2: missing, partial or clear/evidenced. Do not tr
 
 The course does not require public publication or sending material to employers. Keep the repository private unless you deliberately choose otherwise.
 
+## Required production competency evidence
+
+Link the portfolio to the five rows in [PRODUCTION-AI-COMPETENCIES.md](../PRODUCTION-AI-COMPETENCIES.md). For each, show the relevant Go implementation, a reproducible success, a controlled failure and measured limits. Explain the LangGraph/CrewAI architecture comparison without implying you implemented their runtimes.
+
+Replace generic claims such as “familiar with AI tools” with evidence-backed statements: task, corpus/workload, exact revision, quality result, latency/cost and failure recovery. Prompt engineering and coding assistants support the work; they do not substitute for these artifacts. Keep lab and deployed experience labeled accurately.
+
 ## Assessment and completion
 
 Give an unfamiliar reviewer the quickstart and one question. Can they reproduce the demo without your private environment or secrets? Can they identify which result supports your main claim? Can you explain why the model cannot authorize an action?

@@ -43,6 +43,22 @@ These tests use synthetic data, local HTTP servers and temporary files. They do 
 
 Stages are a learning sequence, not fixed calendar weeks. Introduce small tests and permission boundaries from the beginning; Stages 13-14 deepen those practices rather than postponing them.
 
+## Required production AI competencies
+
+The five technical requirements in the supplied AI Engineer Course image are explicit course outcomes. Follow the [coverage map and integrated assessment](PRODUCTION-AI-COMPETENCIES.md) alongside the stage lessons.
+
+| Competency | Required stages | Evidence for completion |
+|---|---|---|
+| Production RAG pipeline design | 5-8, 13-14, 17 | Versioned ingestion, scoped retrieval, labeled relevance/groundedness results, freshness and rebuild recovery |
+| Multi-agent orchestration | 9-10, 12 | Typed routing/supervision, isolated roles, durable recovery, global limits and a measured single-agent comparison |
+| LLM observability, guardrails and evaluation loops | 13-15 | Correlated traces, enforceable policy, adversarial cases and a regression-to-rollback loop |
+| MCP architecture and tool integration | 11, with 5, 9-10, 14 | Host/client/server architecture, typed discovery/calls, authenticated scope, error handling and backend integration |
+| AI systems at production scale | 7, 10, 13-15, 17 | Declared service objectives, multi-replica load/failure evidence, shared quotas and recovery/runbooks |
+
+Token consumption and cost are explicit requirements too: Stage 15 adds a Go usage ledger, per-report/model comparisons, a Futura-style worst-case workload exercise, budget alerts/enforcement and provider billing reconciliation. Stages 1, 12, 13 and 17 introduce accounting and evaluate it under orchestration and load.
+
+LangGraph and CrewAI are included as architecture comparison topics in Stage 12. Required implementations, labs and assessments use Go. Prompting and coding assistants remain useful supporting skills; course completion requires demonstrated system behavior. The image's career claims and company logos are not prerequisites, endorsements or verified job-market findings.
+
 ## Executable material
 
 | Location | What it contains | Local command from repository root |
@@ -58,10 +74,10 @@ The Go SDK is an API client, not an agent framework. You own orchestration, auth
 
 ## Capstones
 
-- [Operational company brain](Capstones/Operational%20company%20brain.md): grounded company knowledge plus a permission-aware access workflow, evaluated and deployed. Allow 24-40 hours beyond the stage labs.
+- [Operational company brain](Capstones/Operational%20company%20brain.md): grounded company knowledge plus a permission-aware access workflow, evaluated and deployed. Allow 32-52 hours beyond the stage labs, including the integrated production assessment.
 - [Futura or e-UBL21 implementation reviewer](Capstones/Futura%20or%20e-UBL21%20reviewer.md): read-only issue/code/test/integration review with evidence and uncertainty. Allow 16-24 hours beyond the relevant labs.
 
-Plan roughly 220-310 hours for the courses and both capstones, excluding optional extensions or major troubleshooting. Advance when you can demonstrate the completion criteria. Keep blocked integrations marked with their concrete reason rather than inventing measurements.
+Plan roughly 228-322 hours for the courses and both capstones, excluding optional extensions or major troubleshooting. Advance when you can demonstrate the completion criteria. Keep blocked integrations marked with their concrete reason rather than inventing measurements.
 
 ## Study method and implementation layout
 

@@ -142,6 +142,14 @@ Do not calculate recall for a no-relevant-source case by pretending its denomina
 
 Deliver `retrieval-results.csv`, failure traces, configuration manifests, labels and a one-page decision explaining both gains and regressions. Preserve a simple baseline so a future change has something stable to beat.
 
+## Required production RAG design review
+
+Assemble Stages 5-8 into one Go ingestion-to-answer design. Document source parsing, chunk IDs/revisions, embedding model/dimension, index routing, authenticated filters, retrieval/reranking, context assembly, citations and abstention. Identify the owner and recovery strategy for each boundary.
+
+Evaluate relevant-source recall and answer support separately on the Stage 13 labeled set. Include stale/deleted documents, revoked access, conflicting source versions, missing evidence, partial ingestion failure and an embedding/index migration. Measure freshness lag and demonstrate a rebuild/cutover/rollback without mixing embedding spaces. Apply permission revocation before disclosure even if physical index cleanup is asynchronous.
+
+Deliver the architecture, source/index manifest, per-case retrieval and answer scores, measured latency/cost, one failed-ingestion recovery and the freshness/deletion policy. A vector-search demo alone does not complete the production RAG outcome.
+
 ## Assessment and completion
 
 Given good recall but poor answer support, investigate context selection and generation rather than immediately changing embeddings. Given perfect reranking on a tiny candidate set but low final recall, inspect first-stage retrieval.

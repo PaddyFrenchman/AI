@@ -89,6 +89,12 @@ Provide a quickstart, architecture diagram, typed API and tool contracts, threat
 
 The three demonstrations should show grounded success, honest missing evidence and controlled recovery. Starting from a run ID, a reviewer should be able to identify which sources were used and whether an action actually executed.
 
+## Required integrated production assessment
+
+Complete the [five-competency release gate](../PRODUCTION-AI-COMPETENCIES.md) against this same Go application. Reserve 8-12 additional hours for integrating existing stage evidence, running the multi-replica load/failure exercise and reviewing the release decision. This extends the capstone allowance to 32-52 hours; it is not a second implementation of every stage lab.
+
+Submit one evidence index connecting RAG source/index versions, specialist contracts and single-agent comparisons, authenticated MCP/backend calls, guardrail/regression results, correlated telemetry and the production capacity/recovery report. Demonstrate a regression detected from telemetry and rejected or rolled back through the evaluation gate. All five competencies are required; a missing live integration is marked blocked, not passed by its local fixture.
+
 ## 8. Completion review
 
 Ask another engineer to reproduce one query and one recovery case from the written instructions. Record their difficulties and repair one real gap. In the final decision note, explain which components were necessary, which added overhead without benefit and what would change for real company data/actions.

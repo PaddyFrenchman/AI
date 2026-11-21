@@ -119,6 +119,49 @@ Do not claim a migration succeeded because both endpoints accepted the same HTTP
 
 Deliver policy/configuration schemas, adapters, ledger tests, redacted audit events, evaluation report and a migration runbook. Make unknown-cost handling explicit rather than silently freeing holds after an arbitrary timer.
 
+## Required Go lab - Token accounting, cost evaluation and monitoring
+
+Build a usage ledger and a pricing evaluator in Go. The existing in-memory budget example uses invented units; this lab supplies the real token/currency accounting extension. Use integer currency subunits or decimal arithmetic with an explicit rounding rule, not accumulated binary floating-point amounts.
+
+### Per-attempt accounting contract
+
+Record report/job ID, run ID, attempt ID, provider request ID when available, provider/model, pricing version/effective date, prompt/configuration version, operation, timestamps, outcome and usage source. Capture input/output tokens and supported breakdowns such as cached input and reasoning. Missing breakdowns remain unknown. Keep individual attempt IDs distinct even when the business report has one idempotency key.
+
+For an explicitly hypothetical rate card priced per million tokens:
+
+| Usage category | Tokens | Rate per million | Estimated charge |
+|---|---:|---:|---:|
+| Uncached input | 8,000 | EUR 1.00 | EUR 0.0080 |
+| Cached input | 2,000 | EUR 0.25 | EUR 0.0005 |
+| Output | 1,000 | EUR 4.00 | EUR 0.0040 |
+| Total | 11,000 | — | EUR 0.0125 |
+
+Here total input is 10,000 and cached input is a subset of that input, so uncached input is 10,000 minus 2,000. The token-only estimate is:
+
+`((input - cached_input) * input_rate + cached_input * cached_rate + output * output_rate) / 1_000_000`
+
+Apply this formula only when the selected provider's usage and pricing semantics match those categories. Do not double-count reasoning tokens already included in billed output; treat tools, embeddings, audio/image usage, storage and other separately priced operations as separate line items. Fetch and version the actual official rate card for live experiments; the numbers above are arithmetic fixtures, not current prices.
+
+Implement table-driven Go tests for the EUR 0.0125 fixture, invalid cached > input counts, missing usage, changed rate cards, duplicate settlement, retry attempts and a timeout with unknown usage. Aggregate every attempt, including invalid answers, evaluator calls, failed calls with reported usage and retries. A business failure does not imply zero spend; nor does every rejected HTTP request necessarily incur a token charge.
+
+### Evaluation experiment and Futura report exercise
+
+Compare at least two permitted models/configurations on the same frozen cases with repeated trials. Record quality, latency, tokens and estimated cost per attempt, per generated report and per accepted-quality report. Include retrieval embeddings, reranking/judge calls and specialist fan-out where applicable. Display unknown-cost cases separately so incomplete accounting cannot make a candidate appear cheaper.
+
+For a Futura-style workload, label annual, monthly, weekly, daily and focused reports separately. Trace parent-report reuse versus new generation, record cache hits separately from provider prompt-cache usage, and attribute shared parent costs once in aggregate accounting. State any amortization method used for per-report comparisons.
+
+Estimate typical and worst-case daily/monthly spend when a user requests every permitted report and focus, including retries and cache misses. Read actual configured report availability, idempotency and regeneration rules before choosing counts. Model new-user onboarding separately from repeat use. Compare total cost, quality and margin assumptions under subscription and credit scenarios without claiming a pricing recommendation from invented usage.
+
+### Monitoring, alerts and enforcement
+
+Export token/cost counters by bounded dimensions such as model, operation/report type and outcome; keep user/job/request IDs in access-controlled ledger/traces rather than metric labels. Provide per-report and authorized per-user drill-down through the ledger. Show daily/monthly spend, forecast-to-budget, retry overhead, cache savings, unknown reservations and cost per accepted result.
+
+Test a synthetic cost spike, increasing tokens per report, excessive retries and a nearing-budget condition. Trigger alerts using declared thresholds; enforce hard run/user/shared budgets before dispatch with transactional reservations. Show the distinction between an alert that notifies and a limit that blocks admission.
+
+Reconcile ledger totals with provider usage/billing records available to the account, matching request IDs where supported or documented time/model aggregates otherwise. Explain currency, tax, delayed reporting, credits and other differences. Mark estimates, provider-reported usage, reconciled totals and unknown amounts distinctly. Keep conservative holds for uncertain charges until a documented reconciliation decision; do not fabricate zero spend.
+
+**Completion evidence:** Go ledger/evaluator source and behavior tests, versioned rate-card fixture, per-report comparison table, normal/worst-case workload model, dashboard or exported time series, triggered alert, enforced budget denial and a reconciliation report. Live model/billing access remains a separately recorded integration boundary.
+
 ## Assessment and completion
 
 Explain why reserve-before-dispatch matters, why an in-process lock does not protect several replicas, and why provider fallback is a governance decision. **Answer guide:** concurrency can consume the same available budget; replicas need shared atomic state; data destination and required capabilities remain policy constraints during failure.
