@@ -52,3 +52,8 @@ Inject a fault, start the loop without a manual question, observe detection, ins
 Disable the model provider: collectors, rules, banking and alerts must continue; investigations become explicitly degraded/pending. Bound retries and queues so a provider outage does not become a bank outage.
 
 **Deliver:** runnable Go monitor, rule configuration, AI detector contract, incident store, dashboards, three complete incident timelines, model-outage demonstration and measured detection/diagnosis delay.
+
+
+## Supplied runnable reference
+
+The [bankops replay](EMPLOYER-DEMO.md) supplies a complete local detection/analysis composition with scoped reads, duplicate/stale observation handling, incident updates, fixture/real model selection and budget degradation. Run and inspect it before implementing the continuous durable monitoring service described here. The replay's fixed read plan, memory state and injected telemetry are explicit boundaries, not deployed monitoring claims.

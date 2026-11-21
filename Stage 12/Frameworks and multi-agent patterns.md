@@ -185,3 +185,8 @@ The small checked example demonstrates the mechanism stated in the lesson. Compl
 ## Practical example — Simple Banking
 
 Compare single and specialist investigators with shared budgets and recoverable work ownership. Follow [practical chapter 06](../Practical%20example/06-agents-and-controlled-recovery.md). Keep synthetic, specified and actual integrated behavior distinct; record the banking revision and observed results.
+
+
+## Worked example and employer evidence
+
+Follow Stage 12 in the [worked-example workbook](../Practical%20example/EXAMPLE-WORKBOOK.md): read the implementation and assertions, predict the result, run the commands, investigate the specified failure and retain the evidence. Apply the [example quality standard](../Practical%20example/EXAMPLE-STANDARD.md). Use the [integrated demonstration](../Practical%20example/EMPLOYER-DEMO.md) to explain how this mechanism contributes to Simple Banking; identify which behavior is supplied, which you implemented and which real integration remains unverified.

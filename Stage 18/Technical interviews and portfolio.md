@@ -12,7 +12,7 @@ Use your backend engineering experience as the foundation. The useful story is w
 
 Use the Simple Banking AI operations workflow as your main example. Spend roughly one minute on the user problem and success condition, one on system boundaries, one on the evidence/model/action flow, one on failures and controls, and one on results and limitations.
 
-Start with a concrete request: an active employee asks for viewer access to an application. Explain where employee facts and policy come from, how a recommendation is grounded, who may approve, how the action is executed and what proves completion.
+Start with a concrete incident: a transfer was cancelled while broker publication was failing, and a delayed validated event arrived afterward. Explain which state is authoritative, why posting is blocked, how AI distinguishes cancellation from notification failure, and what evidence resolves the incident.
 
 Avoid reciting framework names. Say why you chose a workflow for approval, why retrieval precedes generation and why permissions remain in code. Include one trade-off you measured and one assumption you would revisit at larger scale.
 
@@ -45,9 +45,9 @@ The source ID exists, the JSON is valid, and the answer is wrong. Walk backward 
 
 **Expected approach:** do not immediately change temperature. Check whether the correct passage was available and selected. If it was, inspect the generation/evidence contract; if not, fix the relevant upstream layer. Reproduce with the same corpus/configuration before comparing a change.
 
-### Scenario B - One approved request produced two grants
+### Scenario B - One transfer produced two posting attempts
 
-The worker crashed after the operational API accepted the action but before the checkpoint was persisted. A restart repeated the node.
+The worker crashed after the ledger committed but before the Kafka offset/receipt was recorded. A restart delivered the same operation again. Inspect the journal and bank state independently from the AI summary.
 
 **Expected approach:** inspect action ID, idempotency key, external receipt and checkpoint. Explain how durable intent, an idempotent API and reconciliation prevent replaying an already executed action. Do not claim that adding a prompt instruction or another checkpointer makes distributed side effects atomic.
 
@@ -134,3 +134,13 @@ The small checked example demonstrates the mechanism stated in the lesson. Compl
 ## Practical example — Simple Banking
 
 Demonstrate a detected failure, evidence-backed diagnosis, controlled recovery, verification and measured cost. Follow [practical chapter 08](../Practical%20example/08-deployment-and-acceptance.md). Keep synthetic, specified and actual integrated behavior distinct; record the banking revision and observed results.
+
+
+## Worked employer demonstration
+
+Follow the [complete demonstration script](../Practical%20example/EMPLOYER-DEMO.md), inspect [recorded results](../Practical%20example/MEASURED-RESULTS.md) and defend the [design decisions](../Practical%20example/DESIGN-DECISIONS.md). Use the [stage workbook](../Practical%20example/EXAMPLE-WORKBOOK.md) to prepare artifact-backed answers for all 18 topics. Distinguish supplied code from your own extensions and integration results.
+
+
+## Worked example and employer evidence
+
+Follow Stage 18 in the [worked-example workbook](../Practical%20example/EXAMPLE-WORKBOOK.md): read the implementation and assertions, predict the result, run the commands, investigate the specified failure and retain the evidence. Apply the [example quality standard](../Practical%20example/EXAMPLE-STANDARD.md). Use the [integrated demonstration](../Practical%20example/EMPLOYER-DEMO.md) to explain how this mechanism contributes to Simple Banking; identify which behavior is supplied, which you implemented and which real integration remains unverified.

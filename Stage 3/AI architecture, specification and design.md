@@ -165,3 +165,8 @@ The small checked example demonstrates the mechanism stated in the lesson. Compl
 ## Practical example — Simple Banking
 
 Specify bank/AI boundaries, incident contracts and controls before implementation. Follow [practical chapter 01](../Practical%20example/01-baseline-and-contracts.md). Keep synthetic, specified and actual integrated behavior distinct; record the banking revision and observed results.
+
+
+## Worked example and employer evidence
+
+Follow Stage 3 in the [worked-example workbook](../Practical%20example/EXAMPLE-WORKBOOK.md): read the implementation and assertions, predict the result, run the commands, investigate the specified failure and retain the evidence. Apply the [example quality standard](../Practical%20example/EXAMPLE-STANDARD.md). Use the [integrated demonstration](../Practical%20example/EMPLOYER-DEMO.md) to explain how this mechanism contributes to Simple Banking; identify which behavior is supplied, which you implemented and which real integration remains unverified.

@@ -1,0 +1,144 @@
+{
+  "Scenario": "cancellation-notification-outage",
+  "Mode": "fixture",
+  "SyntheticBank": true,
+  "Model": "fixture-script",
+  "Rates": null,
+  "Cancellation": {
+    "Receipt": {
+      "Actor": "alice",
+      "Key": "cancel1",
+      "TransferID": "t1",
+      "Outcome": "cancelled",
+      "TransferStatus": "Cancelled",
+      "Version": 2
+    },
+    "ReplayMatched": true,
+    "StalePostingRejected": true,
+    "Postings": 0
+  },
+  "Updates": [
+    {
+      "Sequence": 1,
+      "TransferID": "t1",
+      "Condition": "stalled_transfer",
+      "Status": "open",
+      "Coalesced": false,
+      "Reads": [
+        {
+          "Tool": "get_transfer_snapshot",
+          "EvidenceID": "transfer"
+        },
+        {
+          "Tool": "get_journal_receipt",
+          "EvidenceID": "journal"
+        },
+        {
+          "Tool": "get_outbox_status",
+          "EvidenceID": "delivery"
+        },
+        {
+          "Tool": "search_bank_runbooks",
+          "EvidenceID": "runbook"
+        }
+      ],
+      "Answer": {
+        "summary": "Inspect the authoritative transfer and journal before retrying. Broker failure can delay publication without reversing a committed cancellation.",
+        "confidence_note": "Scripted fixture output; no model inference or paid token usage. A source citation is not proof of semantic support.",
+        "source_ids": [
+          "transfer",
+          "journal",
+          "delivery",
+          "runbook"
+        ]
+      },
+      "Error": ""
+    },
+    {
+      "Sequence": 2,
+      "TransferID": "t1",
+      "Condition": "stalled_transfer",
+      "Status": "open",
+      "Coalesced": true,
+      "Reads": null,
+      "Answer": null,
+      "Error": ""
+    },
+    {
+      "Sequence": 3,
+      "TransferID": "t1",
+      "Condition": "notification_delay",
+      "Status": "open",
+      "Coalesced": false,
+      "Reads": [
+        {
+          "Tool": "get_transfer_snapshot",
+          "EvidenceID": "transfer"
+        },
+        {
+          "Tool": "get_journal_receipt",
+          "EvidenceID": "journal"
+        },
+        {
+          "Tool": "get_outbox_status",
+          "EvidenceID": "delivery"
+        },
+        {
+          "Tool": "search_bank_runbooks",
+          "EvidenceID": "runbook"
+        }
+      ],
+      "Answer": {
+        "summary": "Inspect the authoritative transfer and journal before retrying. Broker failure can delay publication without reversing a committed cancellation.",
+        "confidence_note": "Scripted fixture output; no model inference or paid token usage. A source citation is not proof of semantic support.",
+        "source_ids": [
+          "transfer",
+          "journal",
+          "delivery",
+          "runbook"
+        ]
+      },
+      "Error": ""
+    },
+    {
+      "Sequence": 2,
+      "TransferID": "t1",
+      "Condition": "",
+      "Status": "ignored_stale_or_duplicate",
+      "Coalesced": false,
+      "Reads": null,
+      "Answer": null,
+      "Error": ""
+    },
+    {
+      "Sequence": 4,
+      "TransferID": "t1",
+      "Condition": "",
+      "Status": "resolved_by_fresh_observation",
+      "Coalesced": false,
+      "Reads": null,
+      "Answer": null,
+      "Error": ""
+    }
+  ],
+  "Attempts": [
+    {
+      "ID": "t1/1",
+      "DurationMS": 0,
+      "Usage": null,
+      "UsageState": "synthetic_unmetered",
+      "EstimatedMicroUSD": null,
+      "Error": ""
+    },
+    {
+      "ID": "t1/3",
+      "DurationMS": 0,
+      "Usage": null,
+      "UsageState": "synthetic_unmetered",
+      "EstimatedMicroUSD": null,
+      "Error": ""
+    }
+  ],
+  "SpentTokens": 0,
+  "HeldTokens": 0
+}

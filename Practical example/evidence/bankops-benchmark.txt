@@ -1,0 +1,7 @@
+goos: linux
+goarch: amd64
+pkg: github.com/PaddyFrenchman/AI/examples/bankops
+cpu: AMD EPYC 9V45 96-Core Processor                
+BenchmarkReplay-9   	   59554	     20316 ns/op	   22053 B/op	     233 allocs/op
+PASS
+ok  	github.com/PaddyFrenchman/AI/examples/bankops	1.214s

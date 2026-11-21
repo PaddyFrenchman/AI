@@ -42,3 +42,16 @@ go vet ./bankingcancel
 ```
 
 It demonstrates cancellation/posting serialization, immutable idempotent receipts, current permission checks, rollback and duplicate handling. It uses copy-on-commit memory state and a global mutex; it does not implement durable PostgreSQL transactions, real journal balances, HTTP identity or Kafka. The lesson specifies those adapters and their integration tests separately.
+
+
+## Integrated Simple Banking operations demo
+
+```bash
+go run ./cmd/bankops-demo -mode fixture
+go run ./cmd/bankops-demo -mode fixture -token-budget 1
+go test -race ./bankops ./bankingcancel
+```
+
+The [employer demonstration guide](../Practical%20example/EMPLOYER-DEMO.md) explains source ownership, expected output, optional live model inference, fault tests, measurements and limits. Source is under [bankops](bankops/demo.go) and [cmd/bankops-demo](cmd/bankops-demo/main.go).
+
+The [example workbook](../Practical%20example/EXAMPLE-WORKBOOK.md) adds a worked banking investigation, failure exercise, presentation evidence and limitation for each stage.
