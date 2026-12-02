@@ -1,6 +1,6 @@
 # Stage-by-stage example workbook
 
-[Practical example](README.md) | [Example standard](EXAMPLE-STANDARD.md) | [Employer demo](EMPLOYER-DEMO.md)
+[Practical example](README.md) | [Example standard](EXAMPLE-STANDARD.md) | [Integrated demo](DEMO.md)
 
 For each stage, read the source and assertions, predict behavior, run it, inject a failure, implement the extension and retain your own evidence. Supplied references and learner assignments are explicitly different. All implementation work is Go. Use the stage lesson for full prerequisites, definitions and integration setup.
 
@@ -16,7 +16,7 @@ go -C examples test -v ./stage01
 
 **Worked investigation:** Predict how absent/null/duplicate fields, invalid evidence IDs, incomplete generation and an HTTP timeout differ. Execute the tests, then add one ambiguous issue with a justified abstention.
 
-**Employer evidence:** Retain raw HTTP fixture and validated result separately. Demonstrate why valid JSON can still contain an unsupported claim.
+**Supporting evidence:** Retain raw HTTP fixture and validated result separately. Demonstrate why valid JSON can still contain an unsupported claim.
 
 **Limit to explain:** A successful fake HTTP request verifies transport/validation, not real inference, account access or semantic accuracy.
 
@@ -32,7 +32,7 @@ go -C examples test -v ./stage02
 
 **Worked investigation:** Compute the selected context before running. Make mandatory evidence exceed the budget, then prove the controller rejects rather than silently dropping a permission rule.
 
-**Employer evidence:** Show before/after selected source IDs and explain what information was deliberately excluded.
+**Supporting evidence:** Show before/after selected source IDs and explain what information was deliberately excluded.
 
 **Limit to explain:** The reference budget mechanism is not a model-compatible tokenizer or a tested semantic compactor.
 
@@ -48,7 +48,7 @@ go -C examples test -v ./stage03
 
 **Worked investigation:** Write one measurable invariant and its owner before code. Remove its verification field and observe the contract failure. Draw the transaction and trust boundaries.
 
-**Employer evidence:** Explain one alternative design and the failure it introduces; connect requirements to actual tests.
+**Supporting evidence:** Explain one alternative design and the failure it introduces; connect requirements to actual tests.
 
 **Limit to explain:** A complete requirements struct does not establish that the architecture satisfies those requirements.
 
@@ -64,7 +64,7 @@ go -C examples test -v ./stage04
 
 **Worked investigation:** Supply a candidate with correct formatting but missing test evidence; ensure the gate fails. Add a proposed unsafe test command and explain why read-only credentials do not authorize it.
 
-**Employer evidence:** Retain the reviewed commit, proposed/executed commands and reviewer findings; show one avoided false positive.
+**Supporting evidence:** Retain the reviewed commit, proposed/executed commands and reviewer findings; show one avoided false positive.
 
 **Limit to explain:** The gate trusts supplied evidence flags; real agent/code review must establish their truth.
 
@@ -80,7 +80,7 @@ go -C examples test -v ./stage05
 
 **Worked investigation:** Try a different owner's transfer, cancel a read context and inspect parameterized SQL. Add a revoked permission case in the actual repository adapter.
 
-**Employer evidence:** Show authorization before model context and distinguish denied, missing, stale and unavailable data.
+**Supporting evidence:** Show authorization before model context and distinguish denied, missing, stale and unavailable data.
 
 **Limit to explain:** The fixture is not an authenticated identity service or a real PostgreSQL execution.
 
@@ -96,7 +96,7 @@ go -C examples test -v ./stage06
 
 **Worked investigation:** Predict dimension/zero-vector failures. Preserve chunk/model versions, then compare two chunking strategies on the same questions.
 
-**Employer evidence:** Present recall separately from grounded answer quality and record embedding usage.
+**Supporting evidence:** Present recall separately from grounded answer quality and record embedding usage.
 
 **Limit to explain:** Synthetic vectors and local HTTP fixtures do not prove real semantic embeddings or production ingestion.
 
@@ -112,7 +112,7 @@ go -C examples test -v ./stage07
 
 **Worked investigation:** Inspect the outgoing filter; return an out-of-scope payload and verify rejection. For real integration, ingest with stable IDs, induce a partial failure and reconcile.
 
-**Employer evidence:** Retain server/configuration, exact versus approximate results, indexing lag and rollback evidence.
+**Supporting evidence:** Retain server/configuration, exact versus approximate results, indexing lag and rollback evidence.
 
 **Limit to explain:** The committed protocol test is not a running managed index or an HNSW benchmark.
 
@@ -128,7 +128,7 @@ go -C examples test -v ./stage08
 
 **Worked investigation:** Hand-calculate a fusion example, then run it. Evaluate retrieval with/without reranking against the identical frozen banking questions.
 
-**Employer evidence:** Show a query where ranking helps and one where it harms; include latency and extra model cost.
+**Supporting evidence:** Show a query where ranking helps and one where it harms; include latency and extra model cost.
 
 **Limit to explain:** A ranking formula alone does not prove improved groundedness.
 
@@ -144,7 +144,7 @@ go -C examples test -v ./stage09
 
 **Worked investigation:** Attempt unknown tools, repeated ineffective calls, traversal and budget exhaustion. Record each proposal, validated dispatch, returned evidence and termination reason.
 
-**Employer evidence:** Contrast the integrated demo's fixed reads with a genuine model-selected loop you implement here.
+**Supporting evidence:** Contrast the integrated demo's fixed reads with a genuine model-selected loop you implement here.
 
 **Limit to explain:** Scripted proposals prove controller behavior; model tool-choice quality needs separate trials.
 
@@ -160,7 +160,7 @@ go -C examples test -v ./stage10
 
 **Worked investigation:** Change a plan after approval, reject it and crash after executor acceptance. Run the cancellation package too, then use Chapter 04 for real SQL races.
 
-**Employer evidence:** Show original versus current digest, dispatch intent, receipt lookup and outcome uncertainty.
+**Supporting evidence:** Show original versus current digest, dispatch intent, receipt lookup and outcome uncertainty.
 
 **Limit to explain:** Local-file checkpoints and a mutex cannot establish multi-replica durability or database lock behavior.
 
@@ -176,7 +176,7 @@ go -C integrations/mcp test -v ./...
 
 **Worked investigation:** Read the host/client/server/backend diagram. Discover and call a tool over stdio, stop the process mid-call and distinguish transport from tool/business errors.
 
-**Employer evidence:** Retain negotiated capability/version, source scope and authenticated remote integration results when implemented.
+**Supporting evidence:** Retain negotiated capability/version, source scope and authenticated remote integration results when implemented.
 
 **Limit to explain:** A local session test does not prove remote authentication or real bank integration.
 
@@ -192,7 +192,7 @@ go -C examples test -v ./stage12
 
 **Worked investigation:** Inject contradiction, an out-of-scope citation, timeout and global-budget exhaustion. Define one owner for persisted workflow state.
 
-**Employer evidence:** Compare identical cases for quality, elapsed time, total tokens and coordination complexity; include the LangGraph/CrewAI conceptual comparison.
+**Supporting evidence:** Compare identical cases for quality, elapsed time, total tokens and coordination complexity; include the LangGraph/CrewAI conceptual comparison.
 
 **Limit to explain:** Concurrent fixture specialists are not measured live multi-agent quality.
 
@@ -208,7 +208,7 @@ go -C examples test -v ./stage13
 
 **Worked investigation:** Freeze cases, separate contract and semantic scoring, introduce a deliberate regression and block promotion. Exercise actual span export through the separate telemetry integration.
 
-**Employer evidence:** Show per-case deltas, a redacted incident trace and the decision to release or roll back.
+**Supporting evidence:** Show per-case deltas, a redacted incident trace and the decision to release or roll back.
 
 **Limit to explain:** A supplied support flag or local span linkage does not establish semantic truth or collector delivery.
 
@@ -224,7 +224,7 @@ go -C examples test -v ./stage14
 
 **Worked investigation:** Inject a request to change tenant, a malicious runbook and a revoked permission while an action waits. Test actual protected reads/effects, not merely the answer text.
 
-**Employer evidence:** Report false positives/negatives separately from unauthorized disclosures or execution.
+**Supporting evidence:** Report false positives/negatives separately from unauthorized disclosures or execution.
 
 **Limit to explain:** The small trusted-principal check is not complete authentication, secure deployment or injection evaluation.
 
@@ -240,7 +240,7 @@ go -C examples test -v ./stage15
 
 **Worked investigation:** Race two reservations for the same remaining budget; retry settlement, change the amount and simulate provider timeout. Run bankops cost/overage tests.
 
-**Employer evidence:** Show rate version, reported versus estimated tokens/cost, held amounts and cost per useful diagnosis.
+**Supporting evidence:** Show rate version, reported versus estimated tokens/cost, held amounts and cost per useful diagnosis.
 
 **Limit to explain:** An in-memory token ledger and arithmetic fixture are not shared financial accounting or invoice reconciliation.
 
@@ -256,7 +256,7 @@ go -C examples test -v ./stage16
 
 **Worked investigation:** Introduce an ambiguous transfer ID and require clarification. Retrieve authoritative state before diagnosis or proposed action.
 
-**Employer evidence:** Evaluate perception errors separately from downstream reasoning, with time/cost by modality.
+**Supporting evidence:** Evaluate perception errors separately from downstream reasoning, with time/cost by modality.
 
 **Limit to explain:** Normalized extracted fields do not demonstrate actual vision/audio accuracy.
 
@@ -272,7 +272,7 @@ go -C examples test -v ./stage17
 
 **Worked investigation:** Test malformed/oversized input, overload, cancellation and worker restart. Build the image and run the real multi-replica queue/quota checks from Chapter 08.
 
-**Employer evidence:** Show accepted versus completed work, queue age, capacity limits and rollback evidence.
+**Supporting evidence:** Show accepted versus completed work, queue age, capacity limits and rollback evidence.
 
 **Limit to explain:** A local handler or container build does not prove durable jobs or cloud operation.
 
@@ -286,9 +286,9 @@ go -C examples test -v ./stage17
 go -C examples test -v ./stage18
 ```
 
-**Worked investigation:** Run the employer demonstration from a clean checkout, ask a reviewer to reproduce one failure, repair a discovered documentation gap and explain each decision without framework slogans.
+**Worked investigation:** Run the integrated demonstration from a clean checkout, ask a reviewer to reproduce one failure, repair a discovered documentation gap and explain each decision without framework slogans.
 
-**Employer evidence:** Present your implementation commits, measured results, controlled failure, limitations and next integration step.
+**Supporting evidence:** Present your implementation commits, measured results, controlled failure, limitations and next integration step.
 
-**Limit to explain:** Artifact presence checks cannot prove authorship, completeness, accuracy or employer relevance.
+**Limit to explain:** Artifact presence checks cannot prove authorship, completeness, accuracy or technical relevance.
 

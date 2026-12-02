@@ -53,6 +53,6 @@ Deliver a quickstart, immutable revisions, Go source/module versions, state/tool
 Use the [five-competency assessment](../PRODUCTION-AI-COMPETENCIES.md). The optional implementation reviewer verifies repository changes and integration claims. Show a five-minute demonstration: healthy processing, injected failure, AI investigation, approved controlled recovery, verification and resulting token cost.
 
 
-## Employer-reviewable evidence package
+## Reproducible evidence package
 
-Use the [demonstration guide](EMPLOYER-DEMO.md), [quality standard](EXAMPLE-STANDARD.md), [workbook](EXAMPLE-WORKBOOK.md), [design decisions](DESIGN-DECISIONS.md) and [recorded results](MEASURED-RESULTS.md) as the reference evidence package. Replace or extend its local measurements with your actual integrations. Give a reviewer a clean-checkout command, expected behavior, a failure test, an architecture decision and a precise limitation for every claim.
+Use the [demonstration guide](DEMO.md), [quality standard](EXAMPLE-STANDARD.md), [workbook](EXAMPLE-WORKBOOK.md), [design decisions](DESIGN-DECISIONS.md) and [recorded results](MEASURED-RESULTS.md) as the reference evidence package. Replace or extend its local measurements with your actual integrations. Give a reviewer a clean-checkout command, expected behavior, a failure test, an architecture decision and a precise limitation for every claim.

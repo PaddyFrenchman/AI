@@ -249,6 +249,6 @@ The small checked example demonstrates the mechanism stated in the lesson. Compl
 Deploy the bank operations service and test multi-replica load, faults and degraded AI behavior. Follow [practical chapter 08](../Practical%20example/08-deployment-and-acceptance.md). Keep synthetic, specified and actual integrated behavior distinct; record the banking revision and observed results.
 
 
-## Worked example and employer evidence
+## Worked example and supporting evidence
 
-Follow Stage 17 in the [worked-example workbook](../Practical%20example/EXAMPLE-WORKBOOK.md): read the implementation and assertions, predict the result, run the commands, investigate the specified failure and retain the evidence. Apply the [example quality standard](../Practical%20example/EXAMPLE-STANDARD.md). Use the [integrated demonstration](../Practical%20example/EMPLOYER-DEMO.md) to explain how this mechanism contributes to Simple Banking; identify which behavior is supplied, which you implemented and which real integration remains unverified.
+Follow Stage 17 in the [worked-example workbook](../Practical%20example/EXAMPLE-WORKBOOK.md): read the implementation and assertions, predict the result, run the commands, investigate the specified failure and retain the evidence. Apply the [example quality standard](../Practical%20example/EXAMPLE-STANDARD.md). Use the [integrated demonstration](../Practical%20example/DEMO.md) to explain how this mechanism contributes to Simple Banking; identify which behavior is supplied, which you implemented and which real integration remains unverified.

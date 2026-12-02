@@ -1,4 +1,4 @@
-# Simple Banking AI operations: employer demonstration
+# Simple Banking AI operations: integrated demonstration
 
 [Practical example](README.md) | [Example quality standard](EXAMPLE-STANDARD.md) | [Stage workbook](EXAMPLE-WORKBOOK.md) | [Design decisions](DESIGN-DECISIONS.md)
 
@@ -132,7 +132,7 @@ Bank mutation is performed by the deterministic scenario setup; the analyst has 
 5. **Failure and cost, 45 seconds:** Run the tiny-budget case, explain unknown holds and the optional live model.
 6. **Judgment, 30 seconds:** State what is demonstrated and what real database, broker, model-quality and durability tests remain.
 
-For a longer interview, extend with a live model run prepared beforehand, a semantic-evaluation comparison and independently reproduced real integration results when available. Retain the offline path so credentials/network access are not prerequisites to reviewing the design.
+For a longer technical discussion, extend with a live model run prepared beforehand, a semantic-evaluation comparison and independently reproduced real integration results when available. Retain the offline path so credentials/network access are not prerequisites to reviewing the design.
 
 ## Evidence and honest portfolio wording
 

@@ -343,7 +343,7 @@ These requirements deepen existing stages rather than add a nineteenth stage. Th
 
 **Lab:** prepare twelve interview questions, record a five-minute architecture explanation, and run three debugging scenarios: misleading retrieval, a duplicated side effect, and prompt injection via an external source. Build a portfolio README with a diagram, demo instructions, measured results and links to decisions/traces. Draft a short CV/LinkedIn project description and conduct a mock interview with a colleague or an independently configured reviewer.
 
-**Completion criteria:** explain each design without relying on framework names; reproduce a reported result; distinguish your measured outcomes from assumptions. Career branding is a self-study exercise here; instructor feedback, employer networking and a course certificate are not deliverables of this roadmap.
+**Completion criteria:** explain each design without relying on framework names; reproduce a reported result; distinguish your measured outcomes from assumptions. Career branding is a self-study exercise here; instructor feedback and a course certificate are not deliverables of this roadmap.
 
 ## Practical example - Simple Banking
 

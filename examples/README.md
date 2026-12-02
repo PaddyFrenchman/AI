@@ -52,6 +52,6 @@ go run ./cmd/bankops-demo -mode fixture -token-budget 1
 go test -race ./bankops ./bankingcancel
 ```
 
-The [employer demonstration guide](../Practical%20example/EMPLOYER-DEMO.md) explains source ownership, expected output, optional live model inference, fault tests, measurements and limits. Source is under [bankops](bankops/demo.go) and [cmd/bankops-demo](cmd/bankops-demo/main.go).
+The [integrated demonstration guide](../Practical%20example/DEMO.md) explains source ownership, expected output, optional live model inference, fault tests, measurements and limits. Source is under [bankops](bankops/demo.go) and [cmd/bankops-demo](cmd/bankops-demo/main.go).
 
 The [example workbook](../Practical%20example/EXAMPLE-WORKBOOK.md) adds a worked banking investigation, failure exercise, presentation evidence and limitation for each stage.

@@ -78,9 +78,9 @@ The required [Practical example — Simple Banking](Practical%20example/README.m
 
 Start with synthetic data and a Go simulator, then connect actual banking services as they are implemented. Allow 48-72 hours beyond stage labs; missing banking-backend implementation and substantial troubleshooting require separate time.
 
-## Employer-facing examples
+## Worked examples
 
-Use the [runnable Simple Banking demonstration](Practical%20example/EMPLOYER-DEMO.md) to reproduce incident detection, cancellation replay, stale-event handling, scoped evidence, model failure and token-budget behavior. The default is fully offline; optional real inference uses the existing Go model client.
+Use the [runnable Simple Banking demonstration](Practical%20example/DEMO.md) to reproduce incident detection, cancellation replay, stale-event handling, scoped evidence, model failure and token-budget behavior. The default is fully offline; optional real inference uses the existing Go model client.
 
 Every stage now has a worked investigation in the [example workbook](Practical%20example/EXAMPLE-WORKBOOK.md), with source/tests, failure exercises, evidence to present and explicit limits. The [example quality standard](Practical%20example/EXAMPLE-STANDARD.md) defines the expected depth. Review [measured results](Practical%20example/MEASURED-RESULTS.md) and [design decisions](Practical%20example/DESIGN-DECISIONS.md) before making portfolio claims.
 

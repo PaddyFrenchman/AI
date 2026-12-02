@@ -16,9 +16,9 @@ Start with a deterministic Go banking simulator and synthetic telemetry. Then re
 
 The [cancellation implementation lesson](04-asynchronous-state-and-cancellation.md) provides the chosen state policy, HTTP/idempotency contract, SQL teaching schema, transaction steps, handler changes, a runnable Go model and race/rollback tests, AI incident diagnosis and a real PostgreSQL/Kafka verification plan. Cancellation remains an extension to build in the bank; the course supplies detailed implementation material without silently changing the banking repository.
 
-## Runnable reference and employer presentation
+## Runnable reference and technical presentation
 
-Start with the [employer demonstration](EMPLOYER-DEMO.md): complete Go source, commands, a five-observation failure replay, actual cancellation/duplicate/stale-post checks, a fixture/live model switch, token holds, meaningful tests and a five-minute presentation script.
+Start with the [integrated demonstration](DEMO.md): complete Go source, commands, a five-observation failure replay, actual cancellation/duplicate/stale-post checks, a fixture/live model switch, token holds, meaningful tests and a five-minute presentation script.
 
 Use the [18-stage workbook](EXAMPLE-WORKBOOK.md) and [example standard](EXAMPLE-STANDARD.md) to deepen each example. The [decision record](DESIGN-DECISIONS.md) explains trade-offs; [recorded measurements](MEASURED-RESULTS.md) separate verified local results from unfinished integrations.
 
@@ -39,7 +39,7 @@ The runnable reference composes supplied mechanisms. It does not replace the cha
 
 Allow 48-72 hours beyond the stage labs when reusing their interfaces. Implementing the missing banking backend, learning infrastructure and extensive troubleshooting require separate time. The optional [Simple Banking implementation reviewer](../Capstones/Simple%20Banking%20reviewer.md) supplies code-review evidence within this work; do not count its 16-24-hour allowance again if you reuse it here.
 
-Create your implementation under a new Go module in this section's `lab/`, with `cmd/bank-simulator`, `cmd/bank-ai-ops`, `cmd/replay` and `cmd/evaluate`. Those lab commands remain proposed deliverables. The supplied executable is examples/cmd/bankops-demo, with its exact commands in the employer demonstration. Reuse the course examples and integrations; do not copy unrelated project code into the course. Keep runnable banking changes in the banking repository and record matching revisions.
+Create your implementation under a new Go module in this section's `lab/`, with `cmd/bank-simulator`, `cmd/bank-ai-ops`, `cmd/replay` and `cmd/evaluate`. Those lab commands remain proposed deliverables. The supplied executable is examples/cmd/bankops-demo, with its exact commands in the integrated demonstration. Reuse the course examples and integrations; do not copy unrelated project code into the course. Keep runnable banking changes in the banking repository and record matching revisions.
 
 ## AI responsibilities
 

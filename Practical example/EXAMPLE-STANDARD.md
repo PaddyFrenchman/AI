@@ -1,6 +1,6 @@
-# Standard for thorough, employer-reviewable examples
+# Standard for thorough, reproducible examples
 
-[Practical example](README.md) | [Runnable demonstration](EMPLOYER-DEMO.md) | [Stage workbook](EXAMPLE-WORKBOOK.md)
+[Practical example](README.md) | [Runnable demonstration](DEMO.md) | [Stage workbook](EXAMPLE-WORKBOOK.md)
 
 Every example should support three things: learning the mechanism, reproducing the behavior and explaining the engineering trade-off to a reviewer. Source length and screenshots alone are not completeness.
 
@@ -19,13 +19,13 @@ Every example should support three things: learning the mechanism, reproducing t
 | Measurement | Quality, latency, resources and token/cost evidence where relevant |
 | Alternatives | Rejected options, costs, simpler baseline and reason for chosen design |
 | Guided extension | Specific acceptance conditions and verification steps, separated from supplied functionality |
-| Employer presentation | Short demonstration script, evidence index, limitation statement and discussion questions |
+| Technical presentation | Short demonstration script, evidence index, limitation statement and discussion questions |
 
 Use Go for executable logic. Keep SQL, JSON, shell and infrastructure declarations in their natural formats. Explain the important functions and transitions in prose; do not narrate every obvious syntax token.
 
 ## Three evidence levels
 
-**Supplied runnable reference:** code and tests committed here. The employer demonstration, cancellation model and stage examples fall in this category, with their documented limits.
+**Supplied runnable reference:** code and tests committed here. The integrated demonstration, cancellation model and stage examples fall in this category, with their documented limits.
 
 **Learner implementation:** changes you make while completing the guided labs. Retain your own commits, decisions, failed experiments and reproducible outputs. Do not label instructions as delivered software.
 

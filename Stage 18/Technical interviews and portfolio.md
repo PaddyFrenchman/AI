@@ -92,7 +92,7 @@ Score each dimension from 0 to 2: missing, partial or clear/evidenced. Do not tr
 7. Repair one real documentation or implementation gap found during review.
 8. Publish a private repository release note describing implemented, verified and pending items separately.
 
-The course does not require public publication or sending material to employers. Keep the repository private unless you deliberately choose otherwise.
+The course does not require public publication or sharing material externally. Keep the repository private unless you deliberately choose otherwise.
 
 ## Required production competency evidence
 
@@ -136,11 +136,11 @@ The small checked example demonstrates the mechanism stated in the lesson. Compl
 Demonstrate a detected failure, evidence-backed diagnosis, controlled recovery, verification and measured cost. Follow [practical chapter 08](../Practical%20example/08-deployment-and-acceptance.md). Keep synthetic, specified and actual integrated behavior distinct; record the banking revision and observed results.
 
 
-## Worked employer demonstration
+## Worked integrated demonstration
 
-Follow the [complete demonstration script](../Practical%20example/EMPLOYER-DEMO.md), inspect [recorded results](../Practical%20example/MEASURED-RESULTS.md) and defend the [design decisions](../Practical%20example/DESIGN-DECISIONS.md). Use the [stage workbook](../Practical%20example/EXAMPLE-WORKBOOK.md) to prepare artifact-backed answers for all 18 topics. Distinguish supplied code from your own extensions and integration results.
+Follow the [complete demonstration script](../Practical%20example/DEMO.md), inspect [recorded results](../Practical%20example/MEASURED-RESULTS.md) and defend the [design decisions](../Practical%20example/DESIGN-DECISIONS.md). Use the [stage workbook](../Practical%20example/EXAMPLE-WORKBOOK.md) to prepare artifact-backed answers for all 18 topics. Distinguish supplied code from your own extensions and integration results.
 
 
-## Worked example and employer evidence
+## Worked example and supporting evidence
 
-Follow Stage 18 in the [worked-example workbook](../Practical%20example/EXAMPLE-WORKBOOK.md): read the implementation and assertions, predict the result, run the commands, investigate the specified failure and retain the evidence. Apply the [example quality standard](../Practical%20example/EXAMPLE-STANDARD.md). Use the [integrated demonstration](../Practical%20example/EMPLOYER-DEMO.md) to explain how this mechanism contributes to Simple Banking; identify which behavior is supplied, which you implemented and which real integration remains unverified.
+Follow Stage 18 in the [worked-example workbook](../Practical%20example/EXAMPLE-WORKBOOK.md): read the implementation and assertions, predict the result, run the commands, investigate the specified failure and retain the evidence. Apply the [example quality standard](../Practical%20example/EXAMPLE-STANDARD.md). Use the [integrated demonstration](../Practical%20example/DEMO.md) to explain how this mechanism contributes to Simple Banking; identify which behavior is supplied, which you implemented and which real integration remains unverified.

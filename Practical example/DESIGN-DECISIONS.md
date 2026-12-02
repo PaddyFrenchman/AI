@@ -1,6 +1,6 @@
 # Simple Banking demonstration: design decisions
 
-[Practical example](README.md) | [Demonstration](EMPLOYER-DEMO.md)
+[Practical example](README.md) | [Demonstration](DEMO.md)
 
 These decisions describe the supplied reference, not a claim of production deployment.
 
@@ -16,7 +16,7 @@ These decisions describe the supplied reference, not a claim of production deplo
 
 ## 2. Replay before live infrastructure
 
-**Problem:** an interviewer needs a reproducible failure scenario without cloud credentials or a running bank.
+**Problem:** a reviewer needs a reproducible failure scenario without cloud credentials or a running bank.
 
 **Decision:** bundle a deterministic synthetic observation replay and a cancellation model. Execute cancellation/replay/stale-post checks, while injecting broker and observation conditions explicitly.
 

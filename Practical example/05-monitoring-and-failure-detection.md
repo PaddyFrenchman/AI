@@ -56,4 +56,4 @@ Disable the model provider: collectors, rules, banking and alerts must continue;
 
 ## Supplied runnable reference
 
-The [bankops replay](EMPLOYER-DEMO.md) supplies a complete local detection/analysis composition with scoped reads, duplicate/stale observation handling, incident updates, fixture/real model selection and budget degradation. Run and inspect it before implementing the continuous durable monitoring service described here. The replay's fixed read plan, memory state and injected telemetry are explicit boundaries, not deployed monitoring claims.
+The [bankops replay](DEMO.md) supplies a complete local detection/analysis composition with scoped reads, duplicate/stale observation handling, incident updates, fixture/real model selection and budget degradation. Run and inspect it before implementing the continuous durable monitoring service described here. The replay's fixed read plan, memory state and injected telemetry are explicit boundaries, not deployed monitoring claims.

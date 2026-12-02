@@ -1,6 +1,6 @@
 # Recorded reference results
 
-[Practical example](README.md) | [Reproduce the demonstration](EMPLOYER-DEMO.md)
+[Practical example](README.md) | [Reproduce the demonstration](DEMO.md)
 
 ## Environment
 

@@ -95,7 +95,7 @@ Added examples/bankingcancel with a transactional in-memory model and behavior t
 These are targeted checks for the new package, not a rerun of every existing course/integration module. The package's mutex and copy-on-commit state do not prove database row locking, process durability, accounting balance invariants or broker behavior. The SQL teaching schema and PostgreSQL/Kafka integration plan were reviewed but not executed; no banking-repository endpoint, schema migration or deployment was changed.
 
 
-## Employer demonstration and thorough example workbook — 21 November 2026
+## Integrated demonstration and thorough example workbook — 21 November 2026
 
 Added a complete Simple Banking operations replay command, composed with the cancellation model, scoped evidence reads, a fixture/live analyst interface, strict source-ID validation, token reservations and conservative versioned integer cost estimation. Added an 18-stage worked-example workbook, an example quality standard, architecture decisions, a presentation/reproduction guide and recorded evidence. The Stage 18 narrative now consistently uses banking incidents.
 
